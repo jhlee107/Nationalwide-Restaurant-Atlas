@@ -4,6 +4,12 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
+
+if ! command -v npm >/dev/null 2>&1; then
+  echo "npm(Node 20+)이 필요합니다. PATH에 node를 추가한 뒤 다시 실행하세요." >&2
+  exit 1
+fi
+
 REMOTE=$(git config --get remote.origin.url || true)
 : "${REMOTE:=https://github.com/jhlee107/Nationalwide-Restaurant-Atlas.git}"
 
