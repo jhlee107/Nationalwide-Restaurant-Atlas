@@ -556,7 +556,7 @@ export function App() {
             <div className="brand-word">
               전국 맛집 아틀라스
               <span>
-                방송·유튜브 {stats.total ? stats.total.toLocaleString() : '2,800'}곳
+                {stats.total ? `방송·유튜브 ${stats.total.toLocaleString()}곳` : '전국 맛집 지도'}
               </span>
             </div>
             <div className="search-box">
@@ -642,7 +642,9 @@ export function App() {
                 }}
               >
                 {r.shortName}
-                <span className="chip-count">{countsByRegion[r.code] || 0}</span>
+                {!dataLoading && (
+                  <span className="chip-count">{countsByRegion[r.code] || 0}</span>
+                )}
               </button>
             ))}
           </div>
@@ -910,7 +912,23 @@ export function App() {
                 ))}
               </div>
               <div className="sheet-scroll">
-                {filteredRestaurants.length === 0 ? (
+                {dataLoading ? (
+                  <div className="loading-rows" aria-label="맛집 데이터 불러오는 중">
+                    <div className="loading-note">
+                      <span className="spinner spinner-dark" /> 전국 2,800여 곳 맛집을
+                      불러오고 있습니다…
+                    </div>
+                    {[0, 1, 2, 3, 4, 5].map((i) => (
+                      <div key={i} className="skeleton-row">
+                        <span className="skeleton-dot" />
+                        <span className="skeleton-lines">
+                          <span />
+                          <span />
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                ) : filteredRestaurants.length === 0 ? (
                   <div className="empty-state">
                     <Utensils size={24} opacity={0.45} />
                     <div>조건에 맞는 맛집이 없습니다</div>

@@ -217,10 +217,10 @@ export const NaverRoadMap: React.FC<NaverRoadMapProps> = ({
       cellPx = 150;
     } else if (zoom <= 10) {
       inPlay = spots.filter((r) => bounds.contains([r.coordinates.lat, r.coordinates.lng]));
-      cellPx = zoom === 9 ? 80 : 64;
+      cellPx = zoom === 9 ? 110 : 80;
     } else if (zoom <= 12) {
       inPlay = spots.filter((r) => bounds.contains([r.coordinates.lat, r.coordinates.lng]));
-      cellPx = zoom <= 11 ? 54 : 34;
+      cellPx = zoom <= 11 ? 60 : 40;
     } else {
       inPlay = spots.filter((r) => bounds.contains([r.coordinates.lat, r.coordinates.lng]));
       cellPx = 0;
@@ -235,14 +235,20 @@ export const NaverRoadMap: React.FC<NaverRoadMapProps> = ({
 
     let singles: Restaurant[] = [];
     let clusters: SpotCluster[] = [];
-    if (cellPx === 0 && inPlay.length <= 400) {
+    if (cellPx === 0 && inPlay.length <= 260) {
       singles = inPlay;
     } else {
-      const result = clusterByGrid(
-        inPlay,
-        projectPoint,
-        cellPx === 0 ? 36 : cellPx
-      );
+      // Hard cap on DOM nodes: widen the grid until the number of groups is sane.
+      let cell = cellPx === 0 ? 44 : cellPx;
+      let result = clusterByGrid(inPlay, projectPoint, cell);
+      let groups = result.singles.length + result.clusters.length;
+      let guard = 0;
+      while (groups > 220 && guard < 3) {
+        cell *= 1.8;
+        result = clusterByGrid(inPlay, projectPoint, cell);
+        groups = result.singles.length + result.clusters.length;
+        guard += 1;
+      }
       singles = result.singles;
       clusters = result.clusters;
     }
