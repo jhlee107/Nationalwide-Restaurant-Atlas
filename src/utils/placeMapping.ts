@@ -28,18 +28,26 @@ export const REGION_KEYWORDS: [RegionCode, string[]][] = [
 
 const METRO_SIDO = ['서울특별시', '부산광역시', '대구광역시', '인천광역시', '광주광역시', '대전광역시', '울산광역시', '세종특별자치시'];
 
-export function guessRegionFromText(text: string): RegionCode {
+export function matchRegionInText(text: string): RegionCode | null {
   for (const [code, keywords] of REGION_KEYWORDS) {
     if (keywords.some((kw) => text.includes(kw))) return code;
   }
-  return 'seoul';
+  return null;
+}
+
+export function guessRegionFromText(text: string): RegionCode {
+  return matchRegionInText(text) || 'seoul';
 }
 
 export function guessRegion(lat?: number, lng?: number, addressText = ''): RegionCode {
+  // 주소가 있으면 주소의 시·도를 먼저 믿는다.
+  // (경기 서부 도시는 좌표상 인천·서울 중심과 더 가까워 최근접 판정이 틀리기 쉽다)
+  const byText = matchRegionInText(addressText);
+  if (byText) return byText;
   if (typeof lat === 'number' && typeof lng === 'number' && Number.isFinite(lat) && Number.isFinite(lng)) {
     return findNearestRegion(lat, lng);
   }
-  return guessRegionFromText(addressText);
+  return 'seoul';
 }
 
 export function guessCityFromAddress(address: string, region: RegionCode): string {

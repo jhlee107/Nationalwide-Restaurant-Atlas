@@ -100,10 +100,11 @@ const PROVINCE_KEYWORDS = [
   ['gyeongnam', ['경남', '창원', '진주', '통영', '김해', '거제', '양산']],
 ];
 
-const guessRegionFromText = (text) => {
+const matchRegionInText = (text) => {
   for (const [code, kws] of PROVINCE_KEYWORDS) if (kws.some((k) => text.includes(k))) return code;
-  return 'seoul';
+  return null;
 };
+const guessRegionFromText = (text) => matchRegionInText(text) || 'seoul';
 
 // ---------------------------------------------------------------- input
 function readInput(file) {
@@ -342,9 +343,10 @@ for (const p of normalized) {
     matched = candidates.find((c) => c.region === region) || null;
   }
 
-  const regionCode = coords
-    ? findNearestRegion(coords.lat, coords.lng)
-    : guessRegionFromText(`${p.address} ${p.category}`);
+  // 주소가 있으면 주소의 시·도를 우선하고, 없을 때만 좌표 최근접으로 판정한다.
+  const regionCode =
+    matchRegionInText(p.address) ||
+    (coords ? findNearestRegion(coords.lat, coords.lng) : guessRegionFromText(p.address));
   const regionMeta = REGIONS[regionCode];
 
   const record = {

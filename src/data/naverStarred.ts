@@ -37,6 +37,7 @@ export interface NaverStarredFile {
   places: NaverStarredPlace[];
 }
 
+// 아직 네이버 저장 목록을 받지 못했다. 받은 뒤 `npm run sync:naver`를 실행하면 이 파일이 채워진다.
 export const NAVER_STARRED: NaverStarredFile = {
   syncedAt: '',
   source: 'naver-map-saved',
