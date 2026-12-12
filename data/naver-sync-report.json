@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-12T02:40:02.467Z",
+  "syncedAt": "2026-12-12T04:40:20.655Z",
   "input": "data/naver-bookmarks.json",
   "total": 59,
   "matched": 10,
@@ -24,7 +24,13 @@
       "folder": "포르코 멋집",
       "restaurantId": "seoul-b1-15",
       "isNew": false,
-      "hasCoords": true
+      "hasCoords": true,
+      "movedMeters": 321,
+      "atlasBefore": {
+        "lat": 37.5666,
+        "lng": 126.9898,
+        "address": "서울특별시 중구 을지로15길 6-5"
+      }
     },
     {
       "name": "부암동 7번지 제빵소",
@@ -101,7 +107,13 @@
       "folder": "포르코 멋집",
       "restaurantId": "jn-b1-3",
       "isNew": false,
-      "hasCoords": true
+      "hasCoords": true,
+      "movedMeters": 20,
+      "atlasBefore": {
+        "lat": 34.8058,
+        "lng": 126.4272,
+        "address": "전라남도 목포시 신흥로69번길 18-1"
+      }
     },
     {
       "name": "SUKSAN",
@@ -185,7 +197,13 @@
       "folder": "포르코 멋집",
       "restaurantId": "gangwon-hyeongje-jangkal",
       "isNew": false,
-      "hasCoords": true
+      "hasCoords": true,
+      "movedMeters": 319,
+      "atlasBefore": {
+        "lat": 37.7606,
+        "lng": 128.8942,
+        "address": "강원특별자치도 강릉시 교동광장로 116"
+      }
     },
     {
       "name": "테라로사 사천해변점",
@@ -220,7 +238,13 @@
       "folder": "포르코 멋집",
       "restaurantId": "gw-b1-33",
       "isNew": false,
-      "hasCoords": true
+      "hasCoords": true,
+      "movedMeters": 715,
+      "atlasBefore": {
+        "lat": 37.7705,
+        "lng": 128.9102,
+        "address": "강원특별자치도 강릉시 남강초교1길 24"
+      }
     },
     {
       "name": "해성집",
@@ -269,7 +293,13 @@
       "folder": "포르코 멋집",
       "restaurantId": "jeonnam-mokpo-dokcheon",
       "isNew": false,
-      "hasCoords": true
+      "hasCoords": true,
+      "movedMeters": 331,
+      "atlasBefore": {
+        "lat": 34.7916,
+        "lng": 126.3834,
+        "address": "전라남도 목포시 호남로64번길 3-1"
+      }
     },
     {
       "name": "남도술상 마포용강점",
@@ -318,21 +348,39 @@
       "folder": "포르코 멋집",
       "restaurantId": "gg-b2-54",
       "isNew": false,
-      "hasCoords": true
+      "hasCoords": true,
+      "movedMeters": 596,
+      "atlasBefore": {
+        "lat": 37.3248,
+        "lng": 126.6805,
+        "address": "경기도 시흥시 거북섬1로 4 1층 110호"
+      }
     },
     {
       "name": "은희네손칼국수",
       "folder": "포르코 멋집",
       "restaurantId": "gg-b2-52",
       "isNew": false,
-      "hasCoords": true
+      "hasCoords": true,
+      "movedMeters": 245,
+      "atlasBefore": {
+        "lat": 37.4472,
+        "lng": 126.7918,
+        "address": "경기도 시흥시 복지로91번길 19-1"
+      }
     },
     {
       "name": "곤봉식객",
       "folder": "포르코 멋집",
       "restaurantId": "gg-b2-53",
       "isNew": false,
-      "hasCoords": true
+      "hasCoords": true,
+      "movedMeters": 506,
+      "atlasBefore": {
+        "lat": 37.4419,
+        "lng": 126.7875,
+        "address": "경기도 시흥시 대은로 13 1층"
+      }
     },
     {
       "name": "향촌 매운탕",
@@ -346,14 +394,26 @@
       "folder": "포르코 멋집",
       "restaurantId": "gw-b3-38",
       "isNew": false,
-      "hasCoords": true
+      "hasCoords": true,
+      "movedMeters": 1571,
+      "atlasBefore": {
+        "lat": 37.9585,
+        "lng": 128.3215,
+        "address": "강원특별자치도 인제군 기린면 조침령로 115"
+      }
     },
     {
       "name": "용바위식당",
       "folder": "포르코 멋집",
       "restaurantId": "gw-b3-37",
       "isNew": false,
-      "hasCoords": true
+      "hasCoords": true,
+      "movedMeters": 1688,
+      "atlasBefore": {
+        "lat": 38.2215,
+        "lng": 128.3485,
+        "address": "강원특별자치도 인제군 북면 진부령로 107"
+      }
     },
     {
       "name": "우대옥 사당본점",

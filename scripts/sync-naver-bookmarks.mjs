@@ -17,6 +17,10 @@
  *   - 매번 입력 전체를 기준으로 다시 계산한다(스냅샷). 목록에서 빠진 곳은 결과에서도 빠진다.
  *   - 이름 + 좌표/주소로 기존 2,800곳과 매칭 → restaurantId만 연결(중복 등록 없음)
  *   - 기존에 없으면 새 Restaurant 레코드를 만들어 함께 기록
+ *   - 매칭된 곳도 네이버 좌표·도로명 주소를 정본으로 쓴다.
+ *     레코드의 lat/lng/roadAddress 가 곧 지도에 그릴 좌표이고, 앱(atlasData.ts)이
+ *     원본 아틀라스 좌표를 이 값으로 바꿔 끼운다(핀·주소·네이버 지도 링크가 같은 곳을 가리키게).
+ *     기존 좌표에서 얼마나 옮겼는지는 report 의 movedMeters / atlasBefore 에 남는다.
  *   - 결과: src/data/naverStarred.ts (+ data/naver-sync-report.json)
  */
 import fs from 'node:fs';
@@ -383,6 +387,10 @@ for (const p of normalized) {
     matched = near || null;
   }
 
+  // 매칭된 곳: 네이버 좌표가 정본. 기존 아틀라스 좌표와 얼마나 달랐는지 남긴다.
+  const movedMeters =
+    matched && coords ? Math.round(haversine(coords, matched.coordinates)) : undefined;
+
   // 주소가 있으면 주소의 시·도를 우선하고, 없을 때만 좌표 최근접으로 판정한다.
   const regionCode =
     matchRegionInText(p.address) ||
@@ -394,8 +402,9 @@ for (const p of normalized) {
     name: p.name,
     folder: folder,
     folderNames: [folder],
-    address: p.address,
-    roadAddress: p.roadAddress || undefined,
+    // '전남광주통합특별시 목포시 …' 같은 2026년 표기는 화면에서 '전남 목포시 …'로 되돌린다.
+    address: normalizeRegionText(p.address),
+    roadAddress: p.roadAddress ? normalizeRegionText(p.roadAddress) : undefined,
     category: p.category || undefined,
     lat: p.lat,
     lng: p.lng,
@@ -405,6 +414,16 @@ for (const p of normalized) {
       (p.placeId ? `https://map.naver.com/p/entry/place/${p.placeId}` : undefined),
     restaurantId: matched ? matched.id : `naver-${hashId(key)}`,
     isNew: !matched,
+    ...(matched
+      ? {
+          movedMeters,
+          atlasBefore: {
+            lat: matched.coordinates?.lat,
+            lng: matched.coordinates?.lng,
+            address: matched.address,
+          },
+        }
+      : {}),
     restaurant: matched
       ? undefined
       : {
@@ -455,6 +474,9 @@ const file = {
 
 const matchedCount = placesOut.filter((p) => !p.isNew).length;
 const newCount = placesOut.filter((p) => p.isNew).length;
+const moved = placesOut
+  .filter((p) => !p.isNew && typeof p.movedMeters === 'number' && p.movedMeters >= 10)
+  .sort((a, b) => b.movedMeters - a.movedMeters);
 
 const header = `import { Restaurant } from '../types';
 
@@ -474,12 +496,17 @@ export interface NaverStarredPlace {
   address: string;
   roadAddress?: string;
   category?: string;
+  /** 네이버 지도가 준 좌표(WGS84). 매칭된 기존 식당도 이 좌표로 그린다. */
   lat?: number;
   lng?: number;
   memo?: string;
   placeUrl?: string;
   restaurantId: string;
   isNew: boolean;
+  /** 기존 아틀라스 좌표에서 네이버 좌표로 옮긴 거리(m). 매칭된 곳만. */
+  movedMeters?: number;
+  /** 옮기기 전 아틀라스 좌표·주소(되돌릴 때 참고). */
+  atlasBefore?: { lat?: number; lng?: number; address?: string };
   restaurant?: Restaurant;
 }
 
@@ -498,6 +525,15 @@ console.log(`입력: ${path.relative(ROOT, INPUT)} · 장소 ${normalized.length
 console.log(`반영: ${placesOut.length}곳 (기존 매칭 ${matchedCount} · 신규 ${newCount})`);
 if (folders.length) console.log(`폴더: ${folders.map((f) => `${f.name}(${f.count})`).join(', ')}`);
 if (skipped.length) console.log(`제외(식당 아님): ${skipped.length}곳 — ${skipped.slice(0, 5).map((s) => s.name).join(', ')}${skipped.length > 5 ? ' …' : ''}`);
+if (moved.length) {
+  console.log(
+    `좌표 정렬(매칭 ${matchedCount}곳 중 ${moved.length}곳): ${moved
+      .map((p) => `${p.name} ${p.movedMeters}m`)
+      .join(', ')}`
+  );
+} else if (matchedCount) {
+  console.log(`좌표 정렬: 매칭 ${matchedCount}곳 모두 기존 좌표와 10m 이내`);
+}
 
 const report = {
   syncedAt: file.syncedAt,
@@ -513,6 +549,8 @@ const report = {
     restaurantId: p.restaurantId,
     isNew: p.isNew,
     hasCoords: Boolean(p.lat && p.lng),
+    movedMeters: p.movedMeters,
+    atlasBefore: p.atlasBefore,
   })),
 };
 

@@ -4,7 +4,7 @@ import { Restaurant } from '../types';
  * 네이버 지도 저장(별표) 목록에서 가져온 맛집.
  *
  * 이 파일은 `scripts/sync-naver-bookmarks.mjs`가 자동으로 다시 씁니다. 손으로 고치지 마세요.
- * 마지막 동기화: 2026-12-12T02:40:02.467Z · 원본: naver-bookmarks.json
+ * 마지막 동기화: 2026-12-12T04:40:20.655Z · 원본: naver-bookmarks.json
  * 폴더: 포르코 멋집(59)
  * 총 59곳 (기존 데이터 매칭 10 · 신규 49)
  */
@@ -16,12 +16,17 @@ export interface NaverStarredPlace {
   address: string;
   roadAddress?: string;
   category?: string;
+  /** 네이버 지도가 준 좌표(WGS84). 매칭된 기존 식당도 이 좌표로 그린다. */
   lat?: number;
   lng?: number;
   memo?: string;
   placeUrl?: string;
   restaurantId: string;
   isNew: boolean;
+  /** 기존 아틀라스 좌표에서 네이버 좌표로 옮긴 거리(m). 매칭된 곳만. */
+  movedMeters?: number;
+  /** 옮기기 전 아틀라스 좌표·주소(되돌릴 때 참고). */
+  atlasBefore?: { lat?: number; lng?: number; address?: string };
   restaurant?: Restaurant;
 }
 
@@ -33,7 +38,7 @@ export interface NaverStarredFile {
 }
 
 export const NAVER_STARRED: NaverStarredFile = {
-  "syncedAt": "2026-12-12T02:40:02.467Z",
+  "syncedAt": "2026-12-12T04:40:20.655Z",
   "source": "naver-bookmarks.json",
   "folders": [
     {
@@ -83,9 +88,9 @@ export const NAVER_STARRED: NaverStarredFile = {
         "tvCount": 1,
         "tvShows": [],
         "isCustom": true,
-        "createdAt": "2026-12-12T02:40:03.289Z",
+        "createdAt": "2026-12-12T04:41:05.864Z",
         "addedBy": "포르코",
-        "addedAt": "2026-12-12T02:40:03.295Z"
+        "addedAt": "2026-12-12T04:41:05.865Z"
       }
     },
     {
@@ -102,7 +107,13 @@ export const NAVER_STARRED: NaverStarredFile = {
       "lng": 126.9934389,
       "placeUrl": "https://map.naver.com/p/entry/place/11679461",
       "restaurantId": "seoul-b1-15",
-      "isNew": false
+      "isNew": false,
+      "movedMeters": 321,
+      "atlasBefore": {
+        "lat": 37.5666,
+        "lng": 126.9898,
+        "address": "서울특별시 중구 을지로15길 6-5"
+      }
     },
     {
       "placeId": "1195425623",
@@ -145,9 +156,9 @@ export const NAVER_STARRED: NaverStarredFile = {
         "tvCount": 1,
         "tvShows": [],
         "isCustom": true,
-        "createdAt": "2026-12-12T02:40:03.296Z",
+        "createdAt": "2026-12-12T04:41:05.866Z",
         "addedBy": "포르코",
-        "addedAt": "2026-12-12T02:40:03.296Z"
+        "addedAt": "2026-12-12T04:41:05.866Z"
       }
     },
     {
@@ -191,9 +202,9 @@ export const NAVER_STARRED: NaverStarredFile = {
         "tvCount": 1,
         "tvShows": [],
         "isCustom": true,
-        "createdAt": "2026-12-12T02:40:03.296Z",
+        "createdAt": "2026-12-12T04:41:05.866Z",
         "addedBy": "포르코",
-        "addedAt": "2026-12-12T02:40:03.296Z"
+        "addedAt": "2026-12-12T04:41:05.866Z"
       }
     },
     {
@@ -237,9 +248,9 @@ export const NAVER_STARRED: NaverStarredFile = {
         "tvCount": 1,
         "tvShows": [],
         "isCustom": true,
-        "createdAt": "2026-12-12T02:40:03.296Z",
+        "createdAt": "2026-12-12T04:41:05.866Z",
         "addedBy": "포르코",
-        "addedAt": "2026-12-12T02:40:03.296Z"
+        "addedAt": "2026-12-12T04:41:05.866Z"
       }
     },
     {
@@ -283,9 +294,9 @@ export const NAVER_STARRED: NaverStarredFile = {
         "tvCount": 1,
         "tvShows": [],
         "isCustom": true,
-        "createdAt": "2026-12-12T02:40:03.296Z",
+        "createdAt": "2026-12-12T04:41:05.866Z",
         "addedBy": "포르코",
-        "addedAt": "2026-12-12T02:40:03.296Z"
+        "addedAt": "2026-12-12T04:41:05.866Z"
       }
     },
     {
@@ -329,9 +340,9 @@ export const NAVER_STARRED: NaverStarredFile = {
         "tvCount": 1,
         "tvShows": [],
         "isCustom": true,
-        "createdAt": "2026-12-12T02:40:03.296Z",
+        "createdAt": "2026-12-12T04:41:05.866Z",
         "addedBy": "포르코",
-        "addedAt": "2026-12-12T02:40:03.296Z"
+        "addedAt": "2026-12-12T04:41:05.866Z"
       }
     },
     {
@@ -375,9 +386,9 @@ export const NAVER_STARRED: NaverStarredFile = {
         "tvCount": 1,
         "tvShows": [],
         "isCustom": true,
-        "createdAt": "2026-12-12T02:40:03.296Z",
+        "createdAt": "2026-12-12T04:41:05.866Z",
         "addedBy": "포르코",
-        "addedAt": "2026-12-12T02:40:03.296Z"
+        "addedAt": "2026-12-12T04:41:05.866Z"
       }
     },
     {
@@ -421,9 +432,9 @@ export const NAVER_STARRED: NaverStarredFile = {
         "tvCount": 1,
         "tvShows": [],
         "isCustom": true,
-        "createdAt": "2026-12-12T02:40:03.296Z",
+        "createdAt": "2026-12-12T04:41:05.866Z",
         "addedBy": "포르코",
-        "addedAt": "2026-12-12T02:40:03.296Z"
+        "addedAt": "2026-12-12T04:41:05.866Z"
       }
     },
     {
@@ -467,9 +478,9 @@ export const NAVER_STARRED: NaverStarredFile = {
         "tvCount": 1,
         "tvShows": [],
         "isCustom": true,
-        "createdAt": "2026-12-12T02:40:03.296Z",
+        "createdAt": "2026-12-12T04:41:05.866Z",
         "addedBy": "포르코",
-        "addedAt": "2026-12-12T02:40:03.296Z"
+        "addedAt": "2026-12-12T04:41:05.866Z"
       }
     },
     {
@@ -513,9 +524,9 @@ export const NAVER_STARRED: NaverStarredFile = {
         "tvCount": 1,
         "tvShows": [],
         "isCustom": true,
-        "createdAt": "2026-12-12T02:40:03.296Z",
+        "createdAt": "2026-12-12T04:41:05.866Z",
         "addedBy": "포르코",
-        "addedAt": "2026-12-12T02:40:03.296Z"
+        "addedAt": "2026-12-12T04:41:05.866Z"
       }
     },
     {
@@ -559,9 +570,9 @@ export const NAVER_STARRED: NaverStarredFile = {
         "tvCount": 1,
         "tvShows": [],
         "isCustom": true,
-        "createdAt": "2026-12-12T02:40:03.296Z",
+        "createdAt": "2026-12-12T04:41:05.866Z",
         "addedBy": "포르코",
-        "addedAt": "2026-12-12T02:40:03.296Z"
+        "addedAt": "2026-12-12T04:41:05.866Z"
       }
     },
     {
@@ -571,14 +582,20 @@ export const NAVER_STARRED: NaverStarredFile = {
       "folderNames": [
         "포르코 멋집"
       ],
-      "address": "전남광주 목포시 신흥로69번길 18-1",
-      "roadAddress": "전남광주 목포시 신흥로69번길 18-1",
+      "address": "전남 목포시 신흥로69번길 18-1",
+      "roadAddress": "전남 목포시 신흥로69번길 18-1",
       "category": "육류,고기요리",
       "lat": 34.8057709,
       "lng": 126.4269839,
       "placeUrl": "https://map.naver.com/p/entry/place/20001077",
       "restaurantId": "jn-b1-3",
-      "isNew": false
+      "isNew": false,
+      "movedMeters": 20,
+      "atlasBefore": {
+        "lat": 34.8058,
+        "lng": 126.4272,
+        "address": "전라남도 목포시 신흥로69번길 18-1"
+      }
     },
     {
       "placeId": "1416812341",
@@ -587,8 +604,8 @@ export const NAVER_STARRED: NaverStarredFile = {
       "folderNames": [
         "포르코 멋집"
       ],
-      "address": "전남광주 목포시 고하대로 588",
-      "roadAddress": "전남광주 목포시 고하대로 588",
+      "address": "전남 목포시 고하대로 588",
+      "roadAddress": "전남 목포시 고하대로 588",
       "category": "카페,디저트",
       "lat": 34.8019423,
       "lng": 126.3658809,
@@ -621,9 +638,9 @@ export const NAVER_STARRED: NaverStarredFile = {
         "tvCount": 1,
         "tvShows": [],
         "isCustom": true,
-        "createdAt": "2026-12-12T02:40:03.296Z",
+        "createdAt": "2026-12-12T04:41:05.866Z",
         "addedBy": "포르코",
-        "addedAt": "2026-12-12T02:40:03.296Z"
+        "addedAt": "2026-12-12T04:41:05.866Z"
       }
     },
     {
@@ -667,9 +684,9 @@ export const NAVER_STARRED: NaverStarredFile = {
         "tvCount": 1,
         "tvShows": [],
         "isCustom": true,
-        "createdAt": "2026-12-12T02:40:03.296Z",
+        "createdAt": "2026-12-12T04:41:05.866Z",
         "addedBy": "포르코",
-        "addedAt": "2026-12-12T02:40:03.296Z"
+        "addedAt": "2026-12-12T04:41:05.866Z"
       }
     },
     {
@@ -713,9 +730,9 @@ export const NAVER_STARRED: NaverStarredFile = {
         "tvCount": 1,
         "tvShows": [],
         "isCustom": true,
-        "createdAt": "2026-12-12T02:40:03.296Z",
+        "createdAt": "2026-12-12T04:41:05.866Z",
         "addedBy": "포르코",
-        "addedAt": "2026-12-12T02:40:03.296Z"
+        "addedAt": "2026-12-12T04:41:05.866Z"
       }
     },
     {
@@ -759,9 +776,9 @@ export const NAVER_STARRED: NaverStarredFile = {
         "tvCount": 1,
         "tvShows": [],
         "isCustom": true,
-        "createdAt": "2026-12-12T02:40:03.296Z",
+        "createdAt": "2026-12-12T04:41:05.866Z",
         "addedBy": "포르코",
-        "addedAt": "2026-12-12T02:40:03.296Z"
+        "addedAt": "2026-12-12T04:41:05.866Z"
       }
     },
     {
@@ -805,9 +822,9 @@ export const NAVER_STARRED: NaverStarredFile = {
         "tvCount": 1,
         "tvShows": [],
         "isCustom": true,
-        "createdAt": "2026-12-12T02:40:03.296Z",
+        "createdAt": "2026-12-12T04:41:05.866Z",
         "addedBy": "포르코",
-        "addedAt": "2026-12-12T02:40:03.296Z"
+        "addedAt": "2026-12-12T04:41:05.866Z"
       }
     },
     {
@@ -851,9 +868,9 @@ export const NAVER_STARRED: NaverStarredFile = {
         "tvCount": 1,
         "tvShows": [],
         "isCustom": true,
-        "createdAt": "2026-12-12T02:40:03.296Z",
+        "createdAt": "2026-12-12T04:41:05.866Z",
         "addedBy": "포르코",
-        "addedAt": "2026-12-12T02:40:03.296Z"
+        "addedAt": "2026-12-12T04:41:05.866Z"
       }
     },
     {
@@ -897,9 +914,9 @@ export const NAVER_STARRED: NaverStarredFile = {
         "tvCount": 1,
         "tvShows": [],
         "isCustom": true,
-        "createdAt": "2026-12-12T02:40:03.296Z",
+        "createdAt": "2026-12-12T04:41:05.866Z",
         "addedBy": "포르코",
-        "addedAt": "2026-12-12T02:40:03.296Z"
+        "addedAt": "2026-12-12T04:41:05.866Z"
       }
     },
     {
@@ -943,9 +960,9 @@ export const NAVER_STARRED: NaverStarredFile = {
         "tvCount": 1,
         "tvShows": [],
         "isCustom": true,
-        "createdAt": "2026-12-12T02:40:03.296Z",
+        "createdAt": "2026-12-12T04:41:05.866Z",
         "addedBy": "포르코",
-        "addedAt": "2026-12-12T02:40:03.296Z"
+        "addedAt": "2026-12-12T04:41:05.866Z"
       }
     },
     {
@@ -989,9 +1006,9 @@ export const NAVER_STARRED: NaverStarredFile = {
         "tvCount": 1,
         "tvShows": [],
         "isCustom": true,
-        "createdAt": "2026-12-12T02:40:03.296Z",
+        "createdAt": "2026-12-12T04:41:05.866Z",
         "addedBy": "포르코",
-        "addedAt": "2026-12-12T02:40:03.296Z"
+        "addedAt": "2026-12-12T04:41:05.866Z"
       }
     },
     {
@@ -1035,9 +1052,9 @@ export const NAVER_STARRED: NaverStarredFile = {
         "tvCount": 1,
         "tvShows": [],
         "isCustom": true,
-        "createdAt": "2026-12-12T02:40:03.296Z",
+        "createdAt": "2026-12-12T04:41:05.866Z",
         "addedBy": "포르코",
-        "addedAt": "2026-12-12T02:40:03.296Z"
+        "addedAt": "2026-12-12T04:41:05.866Z"
       }
     },
     {
@@ -1081,9 +1098,9 @@ export const NAVER_STARRED: NaverStarredFile = {
         "tvCount": 1,
         "tvShows": [],
         "isCustom": true,
-        "createdAt": "2026-12-12T02:40:03.296Z",
+        "createdAt": "2026-12-12T04:41:05.866Z",
         "addedBy": "포르코",
-        "addedAt": "2026-12-12T02:40:03.296Z"
+        "addedAt": "2026-12-12T04:41:05.866Z"
       }
     },
     {
@@ -1100,7 +1117,13 @@ export const NAVER_STARRED: NaverStarredFile = {
       "lng": 128.8930776,
       "placeUrl": "https://map.naver.com/p/entry/place/15384057",
       "restaurantId": "gangwon-hyeongje-jangkal",
-      "isNew": false
+      "isNew": false,
+      "movedMeters": 319,
+      "atlasBefore": {
+        "lat": 37.7606,
+        "lng": 128.8942,
+        "address": "강원특별자치도 강릉시 교동광장로 116"
+      }
     },
     {
       "placeId": "1854962812",
@@ -1143,9 +1166,9 @@ export const NAVER_STARRED: NaverStarredFile = {
         "tvCount": 1,
         "tvShows": [],
         "isCustom": true,
-        "createdAt": "2026-12-12T02:40:03.296Z",
+        "createdAt": "2026-12-12T04:41:05.866Z",
         "addedBy": "포르코",
-        "addedAt": "2026-12-12T02:40:03.297Z"
+        "addedAt": "2026-12-12T04:41:05.866Z"
       }
     },
     {
@@ -1189,9 +1212,9 @@ export const NAVER_STARRED: NaverStarredFile = {
         "tvCount": 1,
         "tvShows": [],
         "isCustom": true,
-        "createdAt": "2026-12-12T02:40:03.297Z",
+        "createdAt": "2026-12-12T04:41:05.866Z",
         "addedBy": "포르코",
-        "addedAt": "2026-12-12T02:40:03.297Z"
+        "addedAt": "2026-12-12T04:41:05.866Z"
       }
     },
     {
@@ -1235,9 +1258,9 @@ export const NAVER_STARRED: NaverStarredFile = {
         "tvCount": 1,
         "tvShows": [],
         "isCustom": true,
-        "createdAt": "2026-12-12T02:40:03.297Z",
+        "createdAt": "2026-12-12T04:41:05.866Z",
         "addedBy": "포르코",
-        "addedAt": "2026-12-12T02:40:03.297Z"
+        "addedAt": "2026-12-12T04:41:05.866Z"
       }
     },
     {
@@ -1281,9 +1304,9 @@ export const NAVER_STARRED: NaverStarredFile = {
         "tvCount": 1,
         "tvShows": [],
         "isCustom": true,
-        "createdAt": "2026-12-12T02:40:03.297Z",
+        "createdAt": "2026-12-12T04:41:05.866Z",
         "addedBy": "포르코",
-        "addedAt": "2026-12-12T02:40:03.297Z"
+        "addedAt": "2026-12-12T04:41:05.866Z"
       }
     },
     {
@@ -1300,7 +1323,13 @@ export const NAVER_STARRED: NaverStarredFile = {
       "lng": 128.9181146,
       "placeUrl": "https://map.naver.com/p/entry/place/66343890",
       "restaurantId": "gw-b1-33",
-      "isNew": false
+      "isNew": false,
+      "movedMeters": 715,
+      "atlasBefore": {
+        "lat": 37.7705,
+        "lng": 128.9102,
+        "address": "강원특별자치도 강릉시 남강초교1길 24"
+      }
     },
     {
       "placeId": "11611665",
@@ -1343,9 +1372,9 @@ export const NAVER_STARRED: NaverStarredFile = {
         "tvCount": 1,
         "tvShows": [],
         "isCustom": true,
-        "createdAt": "2026-12-12T02:40:03.297Z",
+        "createdAt": "2026-12-12T04:41:05.866Z",
         "addedBy": "포르코",
-        "addedAt": "2026-12-12T02:40:03.297Z"
+        "addedAt": "2026-12-12T04:41:05.866Z"
       }
     },
     {
@@ -1389,9 +1418,9 @@ export const NAVER_STARRED: NaverStarredFile = {
         "tvCount": 1,
         "tvShows": [],
         "isCustom": true,
-        "createdAt": "2026-12-12T02:40:03.297Z",
+        "createdAt": "2026-12-12T04:41:05.866Z",
         "addedBy": "포르코",
-        "addedAt": "2026-12-12T02:40:03.297Z"
+        "addedAt": "2026-12-12T04:41:05.866Z"
       }
     },
     {
@@ -1435,9 +1464,9 @@ export const NAVER_STARRED: NaverStarredFile = {
         "tvCount": 1,
         "tvShows": [],
         "isCustom": true,
-        "createdAt": "2026-12-12T02:40:03.297Z",
+        "createdAt": "2026-12-12T04:41:05.866Z",
         "addedBy": "포르코",
-        "addedAt": "2026-12-12T02:40:03.297Z"
+        "addedAt": "2026-12-12T04:41:05.866Z"
       }
     },
     {
@@ -1481,9 +1510,9 @@ export const NAVER_STARRED: NaverStarredFile = {
         "tvCount": 1,
         "tvShows": [],
         "isCustom": true,
-        "createdAt": "2026-12-12T02:40:03.297Z",
+        "createdAt": "2026-12-12T04:41:05.866Z",
         "addedBy": "포르코",
-        "addedAt": "2026-12-12T02:40:03.297Z"
+        "addedAt": "2026-12-12T04:41:05.866Z"
       }
     },
     {
@@ -1527,9 +1556,9 @@ export const NAVER_STARRED: NaverStarredFile = {
         "tvCount": 1,
         "tvShows": [],
         "isCustom": true,
-        "createdAt": "2026-12-12T02:40:03.297Z",
+        "createdAt": "2026-12-12T04:41:05.866Z",
         "addedBy": "포르코",
-        "addedAt": "2026-12-12T02:40:03.297Z"
+        "addedAt": "2026-12-12T04:41:05.866Z"
       }
     },
     {
@@ -1573,9 +1602,9 @@ export const NAVER_STARRED: NaverStarredFile = {
         "tvCount": 1,
         "tvShows": [],
         "isCustom": true,
-        "createdAt": "2026-12-12T02:40:03.297Z",
+        "createdAt": "2026-12-12T04:41:05.866Z",
         "addedBy": "포르코",
-        "addedAt": "2026-12-12T02:40:03.297Z"
+        "addedAt": "2026-12-12T04:41:05.866Z"
       }
     },
     {
@@ -1592,7 +1621,13 @@ export const NAVER_STARRED: NaverStarredFile = {
       "lng": 126.3855965,
       "placeUrl": "https://map.naver.com/p/entry/place/1300792522",
       "restaurantId": "jeonnam-mokpo-dokcheon",
-      "isNew": false
+      "isNew": false,
+      "movedMeters": 331,
+      "atlasBefore": {
+        "lat": 34.7916,
+        "lng": 126.3834,
+        "address": "전라남도 목포시 호남로64번길 3-1"
+      }
     },
     {
       "placeId": "1646889228",
@@ -1635,9 +1670,9 @@ export const NAVER_STARRED: NaverStarredFile = {
         "tvCount": 1,
         "tvShows": [],
         "isCustom": true,
-        "createdAt": "2026-12-12T02:40:03.297Z",
+        "createdAt": "2026-12-12T04:41:05.866Z",
         "addedBy": "포르코",
-        "addedAt": "2026-12-12T02:40:03.297Z"
+        "addedAt": "2026-12-12T04:41:05.866Z"
       }
     },
     {
@@ -1681,9 +1716,9 @@ export const NAVER_STARRED: NaverStarredFile = {
         "tvCount": 1,
         "tvShows": [],
         "isCustom": true,
-        "createdAt": "2026-12-12T02:40:03.297Z",
+        "createdAt": "2026-12-12T04:41:05.866Z",
         "addedBy": "포르코",
-        "addedAt": "2026-12-12T02:40:03.297Z"
+        "addedAt": "2026-12-12T04:41:05.866Z"
       }
     },
     {
@@ -1727,9 +1762,9 @@ export const NAVER_STARRED: NaverStarredFile = {
         "tvCount": 1,
         "tvShows": [],
         "isCustom": true,
-        "createdAt": "2026-12-12T02:40:03.297Z",
+        "createdAt": "2026-12-12T04:41:05.866Z",
         "addedBy": "포르코",
-        "addedAt": "2026-12-12T02:40:03.297Z"
+        "addedAt": "2026-12-12T04:41:05.866Z"
       }
     },
     {
@@ -1773,9 +1808,9 @@ export const NAVER_STARRED: NaverStarredFile = {
         "tvCount": 1,
         "tvShows": [],
         "isCustom": true,
-        "createdAt": "2026-12-12T02:40:03.297Z",
+        "createdAt": "2026-12-12T04:41:05.866Z",
         "addedBy": "포르코",
-        "addedAt": "2026-12-12T02:40:03.297Z"
+        "addedAt": "2026-12-12T04:41:05.866Z"
       }
     },
     {
@@ -1819,9 +1854,9 @@ export const NAVER_STARRED: NaverStarredFile = {
         "tvCount": 1,
         "tvShows": [],
         "isCustom": true,
-        "createdAt": "2026-12-12T02:40:03.297Z",
+        "createdAt": "2026-12-12T04:41:05.866Z",
         "addedBy": "포르코",
-        "addedAt": "2026-12-12T02:40:03.297Z"
+        "addedAt": "2026-12-12T04:41:05.866Z"
       }
     },
     {
@@ -1865,9 +1900,9 @@ export const NAVER_STARRED: NaverStarredFile = {
         "tvCount": 1,
         "tvShows": [],
         "isCustom": true,
-        "createdAt": "2026-12-12T02:40:03.297Z",
+        "createdAt": "2026-12-12T04:41:05.866Z",
         "addedBy": "포르코",
-        "addedAt": "2026-12-12T02:40:03.297Z"
+        "addedAt": "2026-12-12T04:41:05.866Z"
       }
     },
     {
@@ -1884,7 +1919,13 @@ export const NAVER_STARRED: NaverStarredFile = {
       "lng": 126.6742507,
       "placeUrl": "https://map.naver.com/p/entry/place/1026301238",
       "restaurantId": "gg-b2-54",
-      "isNew": false
+      "isNew": false,
+      "movedMeters": 596,
+      "atlasBefore": {
+        "lat": 37.3248,
+        "lng": 126.6805,
+        "address": "경기도 시흥시 거북섬1로 4 1층 110호"
+      }
     },
     {
       "placeId": "17888355",
@@ -1900,7 +1941,13 @@ export const NAVER_STARRED: NaverStarredFile = {
       "lng": 126.7892619,
       "placeUrl": "https://map.naver.com/p/entry/place/17888355",
       "restaurantId": "gg-b2-52",
-      "isNew": false
+      "isNew": false,
+      "movedMeters": 245,
+      "atlasBefore": {
+        "lat": 37.4472,
+        "lng": 126.7918,
+        "address": "경기도 시흥시 복지로91번길 19-1"
+      }
     },
     {
       "placeId": "38724649",
@@ -1916,7 +1963,13 @@ export const NAVER_STARRED: NaverStarredFile = {
       "lng": 126.7927502,
       "placeUrl": "https://map.naver.com/p/entry/place/38724649",
       "restaurantId": "gg-b2-53",
-      "isNew": false
+      "isNew": false,
+      "movedMeters": 506,
+      "atlasBefore": {
+        "lat": 37.4419,
+        "lng": 126.7875,
+        "address": "경기도 시흥시 대은로 13 1층"
+      }
     },
     {
       "placeId": "19187513",
@@ -1959,9 +2012,9 @@ export const NAVER_STARRED: NaverStarredFile = {
         "tvCount": 1,
         "tvShows": [],
         "isCustom": true,
-        "createdAt": "2026-12-12T02:40:03.297Z",
+        "createdAt": "2026-12-12T04:41:05.866Z",
         "addedBy": "포르코",
-        "addedAt": "2026-12-12T02:40:03.297Z"
+        "addedAt": "2026-12-12T04:41:05.866Z"
       }
     },
     {
@@ -1978,7 +2031,13 @@ export const NAVER_STARRED: NaverStarredFile = {
       "lng": 128.3290237,
       "placeUrl": "https://map.naver.com/p/entry/place/11692414",
       "restaurantId": "gw-b3-38",
-      "isNew": false
+      "isNew": false,
+      "movedMeters": 1571,
+      "atlasBefore": {
+        "lat": 37.9585,
+        "lng": 128.3215,
+        "address": "강원특별자치도 인제군 기린면 조침령로 115"
+      }
     },
     {
       "placeId": "11681808",
@@ -1994,7 +2053,13 @@ export const NAVER_STARRED: NaverStarredFile = {
       "lng": 128.3675817,
       "placeUrl": "https://map.naver.com/p/entry/place/11681808",
       "restaurantId": "gw-b3-37",
-      "isNew": false
+      "isNew": false,
+      "movedMeters": 1688,
+      "atlasBefore": {
+        "lat": 38.2215,
+        "lng": 128.3485,
+        "address": "강원특별자치도 인제군 북면 진부령로 107"
+      }
     },
     {
       "placeId": "1114403653",
@@ -2037,9 +2102,9 @@ export const NAVER_STARRED: NaverStarredFile = {
         "tvCount": 1,
         "tvShows": [],
         "isCustom": true,
-        "createdAt": "2026-12-12T02:40:03.297Z",
+        "createdAt": "2026-12-12T04:41:05.867Z",
         "addedBy": "포르코",
-        "addedAt": "2026-12-12T02:40:03.297Z"
+        "addedAt": "2026-12-12T04:41:05.867Z"
       }
     },
     {
@@ -2083,9 +2148,9 @@ export const NAVER_STARRED: NaverStarredFile = {
         "tvCount": 1,
         "tvShows": [],
         "isCustom": true,
-        "createdAt": "2026-12-12T02:40:03.297Z",
+        "createdAt": "2026-12-12T04:41:05.867Z",
         "addedBy": "포르코",
-        "addedAt": "2026-12-12T02:40:03.297Z"
+        "addedAt": "2026-12-12T04:41:05.867Z"
       }
     },
     {
@@ -2129,9 +2194,9 @@ export const NAVER_STARRED: NaverStarredFile = {
         "tvCount": 1,
         "tvShows": [],
         "isCustom": true,
-        "createdAt": "2026-12-12T02:40:03.297Z",
+        "createdAt": "2026-12-12T04:41:05.867Z",
         "addedBy": "포르코",
-        "addedAt": "2026-12-12T02:40:03.297Z"
+        "addedAt": "2026-12-12T04:41:05.867Z"
       }
     },
     {
@@ -2175,9 +2240,9 @@ export const NAVER_STARRED: NaverStarredFile = {
         "tvCount": 1,
         "tvShows": [],
         "isCustom": true,
-        "createdAt": "2026-12-12T02:40:03.297Z",
+        "createdAt": "2026-12-12T04:41:05.867Z",
         "addedBy": "포르코",
-        "addedAt": "2026-12-12T02:40:03.297Z"
+        "addedAt": "2026-12-12T04:41:05.867Z"
       }
     },
     {
@@ -2221,9 +2286,9 @@ export const NAVER_STARRED: NaverStarredFile = {
         "tvCount": 1,
         "tvShows": [],
         "isCustom": true,
-        "createdAt": "2026-12-12T02:40:03.297Z",
+        "createdAt": "2026-12-12T04:41:05.867Z",
         "addedBy": "포르코",
-        "addedAt": "2026-12-12T02:40:03.297Z"
+        "addedAt": "2026-12-12T04:41:05.867Z"
       }
     },
     {
@@ -2267,9 +2332,9 @@ export const NAVER_STARRED: NaverStarredFile = {
         "tvCount": 1,
         "tvShows": [],
         "isCustom": true,
-        "createdAt": "2026-12-12T02:40:03.297Z",
+        "createdAt": "2026-12-12T04:41:05.867Z",
         "addedBy": "포르코",
-        "addedAt": "2026-12-12T02:40:03.297Z"
+        "addedAt": "2026-12-12T04:41:05.867Z"
       }
     },
     {
@@ -2313,9 +2378,9 @@ export const NAVER_STARRED: NaverStarredFile = {
         "tvCount": 1,
         "tvShows": [],
         "isCustom": true,
-        "createdAt": "2026-12-12T02:40:03.297Z",
+        "createdAt": "2026-12-12T04:41:05.867Z",
         "addedBy": "포르코",
-        "addedAt": "2026-12-12T02:40:03.297Z"
+        "addedAt": "2026-12-12T04:41:05.867Z"
       }
     },
     {
@@ -2359,9 +2424,9 @@ export const NAVER_STARRED: NaverStarredFile = {
         "tvCount": 1,
         "tvShows": [],
         "isCustom": true,
-        "createdAt": "2026-12-12T02:40:03.297Z",
+        "createdAt": "2026-12-12T04:41:05.867Z",
         "addedBy": "포르코",
-        "addedAt": "2026-12-12T02:40:03.297Z"
+        "addedAt": "2026-12-12T04:41:05.867Z"
       }
     },
     {
@@ -2405,9 +2470,9 @@ export const NAVER_STARRED: NaverStarredFile = {
         "tvCount": 1,
         "tvShows": [],
         "isCustom": true,
-        "createdAt": "2026-12-12T02:40:03.297Z",
+        "createdAt": "2026-12-12T04:41:05.867Z",
         "addedBy": "포르코",
-        "addedAt": "2026-12-12T02:40:03.297Z"
+        "addedAt": "2026-12-12T04:41:05.867Z"
       }
     },
     {
@@ -2451,9 +2516,9 @@ export const NAVER_STARRED: NaverStarredFile = {
         "tvCount": 1,
         "tvShows": [],
         "isCustom": true,
-        "createdAt": "2026-12-12T02:40:03.297Z",
+        "createdAt": "2026-12-12T04:41:05.867Z",
         "addedBy": "포르코",
-        "addedAt": "2026-12-12T02:40:03.297Z"
+        "addedAt": "2026-12-12T04:41:05.867Z"
       }
     }
   ]

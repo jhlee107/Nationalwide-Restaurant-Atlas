@@ -91,9 +91,25 @@ export const RestaurantDetailDrawer: React.FC<RestaurantDetailDrawerProps> = ({
     );
   };
 
-  const naverUrl = `https://map.naver.com/p/search/${encodeURIComponent(
-    `${regionMeta.shortName} ${restaurant.name}`
-  )}`;
+  // '네이버 지도'는 이 식당의 실제 위치로 열려야 한다.
+  //  1) 네이버 장소 URL이 있으면 그 장소(정확한 핀)로
+  //  2) 없으면 좌표로 지도를 열고(map.naver.com/p?c=lng,lat,zoom,…)
+  //  3) 좌표도 없을 때만 이름 검색으로
+  // 이름 검색(map.naver.com/p/search/…)은 같은 이름의 다른 지점·검색 목록으로 열려 핀과 어긋났다.
+  const naver: { lat?: number; lng?: number } = restaurant.coordinates || {};
+  const hasCoords =
+    typeof naver.lat === 'number' &&
+    typeof naver.lng === 'number' &&
+    Number.isFinite(naver.lat) &&
+    Number.isFinite(naver.lng);
+  const naverUrl =
+    restaurant.naverPlaceUrl ||
+    (hasCoords
+      ? `https://map.naver.com/p?c=${naver.lng},${naver.lat},17,0,0,0,dh`
+      : `https://map.naver.com/p/search/${encodeURIComponent(
+          `${regionMeta.shortName} ${restaurant.name}`
+        )}`);
+  // 위 버튼이 이미 이 장소 URL로 열리므로 아래 '장소 보기' 줄은 같은 곳을 가리킨다(둘 다 유지).
 
   return (
     <aside className="detail-drawer" aria-label="맛집 상세 정보">
