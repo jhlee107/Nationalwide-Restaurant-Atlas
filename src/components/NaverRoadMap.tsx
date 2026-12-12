@@ -56,6 +56,12 @@ function nationalZoom(): number {
   if (typeof window === 'undefined') return 7;
   return window.innerWidth >= 1000 ? 8 : 7;
 }
+
+/** Nudge the national view down a little so the floating top bar doesn't cover Seoul. */
+function nationalOffsetY(): number {
+  if (typeof window === 'undefined') return 0;
+  return window.innerWidth >= 761 ? -64 : -28;
+}
 const METRO_REGIONS: RegionCode[] = [
   'seoul',
   'busan',
@@ -208,10 +214,10 @@ export const NaverRoadMap: React.FC<NaverRoadMapProps> = ({
     let cellPx: number;
     if (zoom <= 8) {
       inPlay = spots;
-      cellPx = 108;
+      cellPx = 150;
     } else if (zoom <= 10) {
       inPlay = spots.filter((r) => bounds.contains([r.coordinates.lat, r.coordinates.lng]));
-      cellPx = 64;
+      cellPx = zoom === 9 ? 80 : 64;
     } else if (zoom <= 12) {
       inPlay = spots.filter((r) => bounds.contains([r.coordinates.lat, r.coordinates.lng]));
       cellPx = zoom <= 11 ? 54 : 34;
@@ -247,7 +253,8 @@ export const NaverRoadMap: React.FC<NaverRoadMapProps> = ({
       const size = Math.min(62, Math.round(34 + Math.sqrt(count) * 3.2));
       const areaName =
         zoom <= 10 ? dominantRegions(c.items) : c.items[0].city.split(' ')[0] || dominantRegions(c.items);
-      const showName = count >= 6 || zoom >= 12;
+      const showName =
+        zoom <= 8 ? count >= 45 : zoom <= 10 ? count >= 18 : true;
       const icon = L.divIcon({
         className: '',
         iconSize: [size, size + (showName ? 16 : 0)],
@@ -320,9 +327,10 @@ export const NaverRoadMap: React.FC<NaverRoadMapProps> = ({
   useEffect(() => {
     if (!elRef.current || mapRef.current) return;
 
+    const initialZoom = nationalZoom();
     const map = L.map(elRef.current, {
       center: NATIONAL_CENTER,
-      zoom: nationalZoom(),
+      zoom: initialZoom,
       zoomControl: false,
       minZoom: 6,
       maxZoom: 17,
@@ -331,6 +339,10 @@ export const NaverRoadMap: React.FC<NaverRoadMapProps> = ({
       maxBoundsViscosity: 0.7,
       attributionControl: true,
     });
+    // place the peninsula a little lower so the floating bar doesn't hide Seoul
+    const p0 = map.project(NATIONAL_CENTER, initialZoom).add([0, nationalOffsetY()]);
+    map.setView(map.unproject(p0, initialZoom), initialZoom, { animate: false });
+
     L.control.zoom({ position: 'bottomright' }).addTo(map);
     map.attributionControl.setPosition('bottomright');
 
@@ -439,7 +451,9 @@ export const NaverRoadMap: React.FC<NaverRoadMapProps> = ({
       }
     }
     if (region === 'all') {
-      map.flyTo(NATIONAL_CENTER, nationalZoom(), { duration: 0.6 });
+      const zoom = nationalZoom();
+      const point = map.project(NATIONAL_CENTER, zoom).add([0, nationalOffsetY()]);
+      map.flyTo(map.unproject(point, zoom), zoom, { duration: 0.6 });
       return;
     }
     const meta = REGIONS[region];

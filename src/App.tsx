@@ -553,6 +553,12 @@ export function App() {
             <div className="brand-seal" aria-hidden>
               味
             </div>
+            <div className="brand-word">
+              전국 맛집 아틀라스
+              <span>
+                방송·유튜브 {stats.total ? stats.total.toLocaleString() : '2,800'}곳
+              </span>
+            </div>
             <div className="search-box">
               <Search size={16} className="search-icon" />
               <input
