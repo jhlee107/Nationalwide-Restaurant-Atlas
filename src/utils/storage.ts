@@ -94,6 +94,7 @@ export function exportAtlasAsCSV(
     '위도',
     '경도',
     '태그',
+    '등록자',
   ];
   const escape = (val: string | number | boolean | undefined) => {
     const s = String(val ?? '');
@@ -123,6 +124,7 @@ export function exportAtlasAsCSV(
       r.coordinates.lat,
       r.coordinates.lng,
       r.tags.join('|'),
+      r.addedBy || '',
     ]
       .map(escape)
       .join(',');
@@ -163,6 +165,12 @@ export function parseImportedJSON(text: string): ImportedAtlasData {
         tvShows: Array.isArray(r.tvShows) ? r.tvShows : [],
         isCustom: true,
         createdAt: r.createdAt || new Date().toISOString(),
+        addedBy: r.addedBy || '',
+        addedAt: r.addedAt || '',
+        naverStarred: r.naverStarred || false,
+        naverFolder: r.naverFolder,
+        naverPlaceId: r.naverPlaceId,
+        naverPlaceUrl: r.naverPlaceUrl,
       }))
     : [];
 
@@ -264,6 +272,7 @@ export function parseImportedCSV(text: string): Restaurant[] {
   const cityIdx = idx(['시군구', 'AREA_NM', 'district', 'city']);
   const tvCountIdx = idx(['방송소개횟수', 'tvCount']);
   const tvShowsIdx = idx(['출연프로그램', 'program', 'tvShows']);
+  const addedByIdx = idx(['등록자', '추천자', 'addedBy']);
 
   if (nameIdx < 0) return [];
 
@@ -330,6 +339,7 @@ export function parseImportedCSV(text: string): Restaurant[] {
       tvShows,
       isCustom: true,
       createdAt: new Date().toISOString(),
+      addedBy: addedByIdx >= 0 ? (cols[addedByIdx] || '').trim() : '',
     });
   }
   return imported;

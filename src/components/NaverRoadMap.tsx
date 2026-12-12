@@ -5,6 +5,7 @@ import { Layers } from 'lucide-react';
 import { REGIONS } from '../data/koreaMap';
 import { FOOD_CATEGORIES } from '../data/catalog';
 import { CulinaryTrail, RegionCode, Restaurant, UserNote } from '../types';
+import { restaurantIsNaverStarred } from '../utils/naver';
 
 interface NaverRoadMapProps {
   restaurants: Restaurant[];
@@ -25,8 +26,6 @@ type BaseLayer = 'road' | 'satellite';
 const CATEGORY_COLOR: Record<string, string> = Object.fromEntries(
   FOOD_CATEGORIES.map((c) => [c.id, c.color])
 );
-
-const PORCO_LABEL = '포르코';
 
 const TILE: Record<BaseLayer, { url: string; attribution: string; subdomains?: string }> = {
   // Permissively licensed Korean-language road tiles (no API key required).
@@ -170,15 +169,13 @@ export const NaverRoadMap: React.FC<NaverRoadMapProps> = ({
     typeof window !== 'undefined' && window.matchMedia('(max-width: 700px)').matches;
 
   const markerStyle = useCallback((r: Restaurant, note?: UserNote) => {
-    const isPorco = Boolean(
-      r.personalLabels?.includes(PORCO_LABEL) || note?.labels?.includes(PORCO_LABEL)
-    );
+    const isPorco = restaurantIsNaverStarred(r, note);
     const selected = dataRef.current.selectedRestaurantId === r.id;
     const order = dataRef.current.activeTrail?.restaurantIds.indexOf(r.id) ?? -1;
     const bg = isPorco ? '#03C75A' : CATEGORY_COLOR[r.category] || '#5C5449';
     const base = Math.min(32, Math.round(20 + Math.sqrt(r.tvCount) * 2.2));
     const size = selected ? base + 6 : isPorco ? Math.max(26, base) : base;
-    const label = order >= 0 ? String(order + 1) : isPorco ? 'N' : String(r.tvCount);
+    const label = order >= 0 ? String(order + 1) : isPorco ? '★' : String(r.tvCount);
     const ring = selected
       ? 'box-shadow:0 0 0 4px rgba(200,75,49,.5),0 4px 12px rgba(0,0,0,.4);'
       : isPorco
@@ -318,7 +315,7 @@ export const NaverRoadMap: React.FC<NaverRoadMapProps> = ({
         .addTo(layer)
         .on('click', () => dataRef.current.onSelectRestaurant(r));
       marker.bindTooltip(
-        `<strong>${style.isPorco ? 'N ' : ''}${r.name}</strong> <span class="map-tip-sub">방송 ${r.tvCount}회</span>`,
+        `<strong>${style.isPorco ? '★ ' : ''}${r.name}</strong> <span class="map-tip-sub">방송 ${r.tvCount}회</span>`,
         { direction: 'top', offset: [0, -style.size / 2 - 2], opacity: 1 }
       );
     }

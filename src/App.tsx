@@ -27,6 +27,7 @@ import {
   isYouTubeChannel,
 } from './data/catalog';
 import { loadAtlasDataset } from './data/atlasData';
+import { NAVER_STAR_LABEL, restaurantIsNaverStarred } from './utils/naver';
 import { CulinaryTrail, FoodCategory, RegionCode, Restaurant, UserNote } from './types';
 import {
   DEFAULT_USER_NOTE,
@@ -47,9 +48,7 @@ const NaverBookmarkModal = lazy(() =>
   import('./components/NaverBookmarkModal').then((m) => ({ default: m.NaverBookmarkModal }))
 );
 
-const PORCO_LABEL = '포르코';
-
-type StatusFilter = 'all' | 'visited' | 'bookmarked' | 'porco';
+type StatusFilter = 'all' | 'visited' | 'bookmarked' | 'naver';
 type TvTierFilter = 'all' | 'legend' | 'verified' | 'local';
 type SortKey = 'tvDesc' | 'tvAsc' | 'rating' | 'region' | 'priceAsc';
 type SheetTab = 'list' | 'trails';
@@ -208,13 +207,8 @@ export function App() {
     activeTrail,
   ]);
 
-  const porcoCount = useMemo(
-    () =>
-      allRestaurants.filter(
-        (r) =>
-          r.personalLabels?.includes(PORCO_LABEL) ||
-          userNotes[r.id]?.labels?.includes(PORCO_LABEL)
-      ).length,
+  const naverStarCount = useMemo(
+    () => allRestaurants.filter((r) => restaurantIsNaverStarred(r, userNotes[r.id])).length,
     [allRestaurants, userNotes]
   );
 
@@ -245,12 +239,9 @@ export function App() {
       if (tvTierFilter === 'local' && r.tvCount >= 10) return false;
 
       const note = userNotes[r.id];
-      const isPorco = Boolean(
-        r.personalLabels?.includes(PORCO_LABEL) || note?.labels?.includes(PORCO_LABEL)
-      );
       if (statusFilter === 'visited' && !note?.visited) return false;
       if (statusFilter === 'bookmarked' && !note?.bookmarked) return false;
-      if (statusFilter === 'porco' && !isPorco) return false;
+      if (statusFilter === 'naver' && !restaurantIsNaverStarred(r, note)) return false;
 
       if (q) {
         const regionMeta = REGIONS[r.region];
@@ -375,11 +366,17 @@ export function App() {
   };
 
   const handleImportPorcoSpots = (
-    newSpots: Restaurant[],
+    incomingSpots: Restaurant[],
     matchedIds: string[],
     memoById: Record<string, string>
   ) => {
+    let newSpots = incomingSpots;
     if (newSpots.length > 0) {
+      newSpots = newSpots.map((s) => ({
+        ...s,
+        naverStarred: true,
+        naverMemo: s.story,
+      }));
       setCustomRestaurants((prev) => {
         const existingKeys = new Set(prev.map((p) => `${p.region}:${p.name.replace(/\s+/g, '')}`));
         const fresh = newSpots.filter(
@@ -393,13 +390,13 @@ export function App() {
         const next = { ...prev };
         for (const id of matchedIds) {
           const cur = next[id] || { ...DEFAULT_USER_NOTE };
-          const labels = Array.from(new Set([...(cur.labels || []), PORCO_LABEL]));
+          const labels = Array.from(new Set([...(cur.labels || []), NAVER_STAR_LABEL]));
           next[id] = {
             ...cur,
             labels,
             memo: memoById[id]
               ? cur.memo
-                ? `${cur.memo}\n[포르코] ${memoById[id]}`
+                ? `${cur.memo}\n[네이버 별표] ${memoById[id]}`
                 : memoById[id]
               : cur.memo,
           };
@@ -409,26 +406,22 @@ export function App() {
     }
     const total = newSpots.length + matchedIds.length;
     showToast(
-      `네이버 '${PORCO_LABEL}' 식당 ${total}곳 반영 완료! (신규 ${newSpots.length} · 병합 ${matchedIds.length})`
+      `네이버 별표 식당 ${total}곳 반영 완료! (신규 ${newSpots.length} · 병합 ${matchedIds.length})`
     );
   };
 
   const handleTogglePorcoLabel = (r: Restaurant) => {
-    if (r.isCustom && r.personalLabels?.includes(PORCO_LABEL)) {
-      setCustomRestaurants((prev) => prev.filter((item) => item.id !== r.id));
-      showToast(`'${r.name}'을(를) '${PORCO_LABEL}' 목록에서 제거했습니다.`);
-      return;
-    }
     const cur = userNotes[r.id] || DEFAULT_USER_NOTE;
     const curLabels = cur.labels || [];
-    const nextLabels = curLabels.includes(PORCO_LABEL)
-      ? curLabels.filter((l) => l !== PORCO_LABEL)
-      : [...curLabels, PORCO_LABEL];
+    const starred = restaurantIsNaverStarred(r, cur);
+    const nextLabels = starred
+      ? curLabels.filter((l) => l !== NAVER_STAR_LABEL && l !== '포르코')
+      : Array.from(new Set([...curLabels, NAVER_STAR_LABEL]));
     updateNote(r.id, { ...cur, labels: nextLabels });
     showToast(
-      nextLabels.includes(PORCO_LABEL)
-        ? `'${r.name}'에 '${PORCO_LABEL}' 라벨을 추가했습니다.`
-        : `'${r.name}'의 '${PORCO_LABEL}' 라벨을 해제했습니다.`
+      starred
+        ? `'${r.name}'을(를) 네이버 별표 목록에서 뺐습니다.`
+        : `'${r.name}'을(를) 네이버 별표에 담았습니다.`
     );
   };
 
@@ -447,8 +440,14 @@ export function App() {
             return;
           }
           setCustomRestaurants((prev) => {
-            const existingNames = new Set(prev.map((p) => `${p.region}:${p.name}`));
-            const fresh = importedList.filter((c) => !existingNames.has(`${c.region}:${c.name}`));
+            const existingNames = new Set(
+              [...prev, ...allRestaurants].map(
+                (p) => `${p.region}:${p.name.replace(/\s+/g, '')}`
+              )
+            );
+            const fresh = importedList.filter(
+              (c) => !existingNames.has(`${c.region}:${c.name.replace(/\s+/g, '')}`)
+            );
             return [...fresh, ...prev];
           });
           showToast(`CSV에서 맛집 ${importedList.length}곳을 불러왔습니다!`);
@@ -456,7 +455,17 @@ export function App() {
           const result = parseImportedJSON(text);
           setCustomRestaurants((prev) => {
             const existingIds = new Set(prev.map((p) => p.id));
-            return [...result.customRestaurants.filter((c) => !existingIds.has(c.id)), ...prev];
+            const existingNames = new Set(
+              [...prev, ...allRestaurants].map(
+                (p) => `${p.region}:${p.name.replace(/\s+/g, '')}`
+              )
+            );
+            const fresh = result.customRestaurants.filter(
+              (c) =>
+                !existingIds.has(c.id) &&
+                !existingNames.has(`${c.region}:${c.name.replace(/\s+/g, '')}`)
+            );
+            return [...fresh, ...prev];
           });
           setUserNotes((prev) => ({ ...prev, ...result.userNotes }));
           showToast(`JSON 백업을 불러왔습니다! (커스텀 맛집 ${result.customRestaurants.length}곳)`);
@@ -672,11 +681,11 @@ export function App() {
                 </>
               )}
               <button
-                className={`chip small porco-chip ${statusFilter === 'porco' ? 'on' : ''}`}
-                onClick={() => setStatusFilter(statusFilter === 'porco' ? 'all' : 'porco')}
+                className={`chip small porco-chip ${statusFilter === 'naver' ? 'on' : ''}`}
+                onClick={() => setStatusFilter(statusFilter === 'naver' ? 'all' : 'naver')}
               >
-                <strong>N</strong> {PORCO_LABEL}
-                {porcoCount > 0 && <span className="chip-count">{porcoCount}</span>}
+                <strong>★</strong> 네이버 별표
+                {naverStarCount > 0 && <span className="chip-count">{naverStarCount}</span>}
               </button>
               <button
                 className={`chip small ${statusFilter === 'bookmarked' ? 'active' : ''}`}
@@ -735,8 +744,8 @@ export function App() {
                   setShowPorcoModal(true);
                 }}
               >
-                <span className="n-badge">N</span> {PORCO_LABEL} 불러오기 · 관리
-                {porcoCount > 0 ? ` (${porcoCount})` : ''}
+                <span className="n-badge">★</span> 네이버 별표 불러오기 · 관리
+                {naverStarCount > 0 ? ` (${naverStarCount})` : ''}
               </button>
               <div className="app-menu-sep" />
               <button
@@ -940,9 +949,7 @@ export function App() {
                   <>
                     {filteredRestaurants.slice(0, visibleCount).map((r) => {
                       const note = userNotes[r.id];
-                      const isPorco =
-                        r.personalLabels?.includes(PORCO_LABEL) ||
-                        note?.labels?.includes(PORCO_LABEL);
+                      const isNaverStar = restaurantIsNaverStarred(r, note);
                       const trailIdx = activeTrail
                         ? activeTrail.restaurantIds.indexOf(r.id)
                         : -1;
@@ -956,9 +963,9 @@ export function App() {
                         >
                           <span
                             className="row-tv"
-                            style={{ background: isPorco ? '#03C75A' : undefined }}
+                            style={{ background: isNaverStar ? '#03C75A' : undefined }}
                           >
-                            {trailIdx >= 0 ? trailIdx + 1 : isPorco ? 'N' : r.tvCount}
+                            {trailIdx >= 0 ? trailIdx + 1 : isNaverStar ? '★' : r.tvCount}
                           </span>
                           <div className="row-main">
                             <div className="row-name">{r.name}</div>
@@ -1046,11 +1053,18 @@ export function App() {
         {showAddModal && (
           <AddRestaurantModal
             initial={editingRestaurant}
+            allRestaurants={allRestaurants}
             onClose={() => {
               setShowAddModal(false);
               setEditingRestaurant(null);
             }}
             onSave={handleSaveCustomRestaurant}
+            onOpenExisting={(r) => {
+              setShowAddModal(false);
+              setEditingRestaurant(null);
+              setSelectedRestaurantId(r.id);
+              showToast(`'${r.name}'은(는) 이미 아틀라스에 있습니다.`);
+            }}
           />
         )}
         {showPorcoModal && (

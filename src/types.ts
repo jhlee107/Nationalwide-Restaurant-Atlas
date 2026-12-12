@@ -57,6 +57,17 @@ export interface Restaurant {
   personalLabels?: string[];
   isCustom?: boolean;
   createdAt?: string;
+  /** 네이버 지도 저장(별표) 목록에서 온 맛집 */
+  naverStarred?: boolean;
+  /** 네이버 지도 저장 폴더명 (여러 개면 첫 폴더, 전체는 naverFolders) */
+  naverFolder?: string;
+  naverFolders?: string[];
+  naverPlaceId?: string;
+  naverPlaceUrl?: string;
+  naverMemo?: string;
+  /** 등록자/추천자 이름 또는 별명 (여러 사람이 모아 쓸 때) */
+  addedBy?: string;
+  addedAt?: string;
 }
 
 export interface UserNote {

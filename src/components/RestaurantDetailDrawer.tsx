@@ -19,6 +19,7 @@ import { REGIONS } from '../data/koreaMap';
 import { isYouTubeChannel } from '../data/catalog';
 import { Restaurant, UserNote } from '../types';
 import { DEFAULT_USER_NOTE } from '../utils/storage';
+import { NAVER_STAR_COLOR, NAVER_STAR_LABEL, naverFoldersOf, restaurantIsNaverStarred } from '../utils/naver';
 
 interface RestaurantDetailDrawerProps {
   restaurant: Restaurant;
@@ -74,20 +75,19 @@ export const RestaurantDetailDrawer: React.FC<RestaurantDetailDrawerProps> = ({
     onShowToast(next ? `'${restaurant.name}' 찜에 저장했습니다.` : '찜을 해제했습니다.');
   };
 
-  const isPorco = Boolean(
-    restaurant.personalLabels?.includes('포르코') || note.labels?.includes('포르코')
-  );
+  const isNaverStar = restaurantIsNaverStarred(restaurant, note);
+  const naverFolders = naverFoldersOf(restaurant, note);
 
-  const togglePorco = () => {
+  const toggleNaverStar = () => {
     const curLabels = note.labels || [];
-    const nextLabels = curLabels.includes('포르코')
-      ? curLabels.filter((l) => l !== '포르코')
-      : [...curLabels, '포르코'];
+    const nextLabels = isNaverStar
+      ? curLabels.filter((l) => l !== NAVER_STAR_LABEL && l !== '포르코')
+      : Array.from(new Set([...curLabels, NAVER_STAR_LABEL]));
     onUpdateNote(restaurant.id, { ...note, labels: nextLabels });
     onShowToast(
-      nextLabels.includes('포르코')
-        ? `'${restaurant.name}'에 '포르코' 라벨을 추가했습니다.`
-        : `'${restaurant.name}'의 '포르코' 라벨을 해제했습니다.`
+      isNaverStar
+        ? `'${restaurant.name}'을(를) 네이버 별표에서 뺐습니다.`
+        : `'${restaurant.name}'을(를) 네이버 별표에 담았습니다.`
     );
   };
 
@@ -104,7 +104,11 @@ export const RestaurantDetailDrawer: React.FC<RestaurantDetailDrawerProps> = ({
         </button>
 
         <div className="drawer-kicker">
-          {isPorco && <span className="porco-tag">N 포르코</span>}
+          {isNaverStar && (
+            <span className="porco-tag" style={{ background: NAVER_STAR_COLOR, color: '#fff' }}>
+              ★ 네이버 별표{naverFolders[0] ? ` · ${naverFolders[0]}` : ''}
+            </span>
+          )}
           <span>{regionMeta.shortName}</span>
           <span>·</span>
           <span>{restaurant.city}</span>
@@ -125,6 +129,14 @@ export const RestaurantDetailDrawer: React.FC<RestaurantDetailDrawerProps> = ({
           {note.visited && <span className="hero-visited">방문완료</span>}
         </div>
 
+        {(isNaverStar || restaurant.addedBy) && (
+          <div className="drawer-meta-row" style={{ marginTop: 4 }}>
+            <span className="added-by-badge">
+              {isNaverStar ? `추천자 ${restaurant.addedBy || '포르코'}` : `등록자 ${restaurant.addedBy}`}
+            </span>
+          </div>
+        )}
+
         <div className="hero-actions">
           <button
             className={`hero-action ${note.visited ? 'on-visited' : ''}`}
@@ -140,8 +152,11 @@ export const RestaurantDetailDrawer: React.FC<RestaurantDetailDrawerProps> = ({
             <Bookmark size={13} fill={note.bookmarked ? 'currentColor' : 'none'} />
             찜
           </button>
-          <button className={`hero-action ${isPorco ? 'on-porco' : ''}`} onClick={togglePorco}>
-            N 포르코
+          <button
+            className={`hero-action ${isNaverStar ? 'on-porco' : ''}`}
+            onClick={toggleNaverStar}
+          >
+            ★ 네이버 별표
           </button>
           <a className="hero-action naver" href={naverUrl} target="_blank" rel="noopener noreferrer">
             네이버 지도 <ExternalLink size={11} />
@@ -200,6 +215,21 @@ export const RestaurantDetailDrawer: React.FC<RestaurantDetailDrawerProps> = ({
             </span>
           </div>
         </div>
+
+        {restaurant.naverPlaceUrl && (
+          <a
+            className="info-row"
+            href={restaurant.naverPlaceUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ textDecoration: 'none', color: 'inherit' }}
+          >
+            <MapPin size={14} />
+            <span>
+              네이버 지도 저장 장소 보기 <ExternalLink size={11} />
+            </span>
+          </a>
+        )}
 
         <p className="story-section">{restaurant.story}</p>
 
