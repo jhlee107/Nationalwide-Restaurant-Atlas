@@ -13,7 +13,8 @@ fi
 REMOTE=$(git config --get remote.origin.url || true)
 : "${REMOTE:=https://github.com/jhlee107/Nationalwide-Restaurant-Atlas.git}"
 
-npm ci
+# 이 파일시스템에서 `npm ci`가 EAGAIN(rmdir)으로 실패하는 경우가 있어 install로 대체한다.
+npm ci --no-audit --no-fund || npm install --no-audit --no-fund
 npm run build
 
 TMP=$(mktemp -d)
