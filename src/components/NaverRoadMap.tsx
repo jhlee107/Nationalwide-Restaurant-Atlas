@@ -217,10 +217,10 @@ export const NaverRoadMap: React.FC<NaverRoadMapProps> = ({
       cellPx = 150;
     } else if (zoom <= 10) {
       inPlay = spots.filter((r) => bounds.contains([r.coordinates.lat, r.coordinates.lng]));
-      cellPx = zoom === 9 ? 110 : 80;
+      cellPx = zoom === 9 ? 130 : 110;
     } else if (zoom <= 12) {
       inPlay = spots.filter((r) => bounds.contains([r.coordinates.lat, r.coordinates.lng]));
-      cellPx = zoom <= 11 ? 60 : 40;
+      cellPx = zoom <= 11 ? 80 : 55;
     } else {
       inPlay = spots.filter((r) => bounds.contains([r.coordinates.lat, r.coordinates.lng]));
       cellPx = 0;
@@ -256,7 +256,10 @@ export const NaverRoadMap: React.FC<NaverRoadMapProps> = ({
     // --- Cluster bubbles (one divIcon each, no canvas) ----------------------
     for (const c of clusters) {
       const count = c.items.length;
-      const size = Math.min(62, Math.round(34 + Math.sqrt(count) * 3.2));
+      const size =
+        count < 5
+          ? 30
+          : Math.min(62, Math.round(34 + Math.sqrt(count) * 3.2));
       const areaName =
         zoom <= 10 ? dominantRegions(c.items) : c.items[0].city.split(' ')[0] || dominantRegions(c.items);
       const showName =
