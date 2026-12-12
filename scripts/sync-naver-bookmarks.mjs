@@ -119,6 +119,12 @@ function readInput(file) {
     // text/tsv: "# 폴더: 이름" 헤더 + "이름 | 주소 | 업종" 줄
     let folder = '';
     const places = [];
+    const isAddressLine = (t) =>
+      /(?:특별시|광역시|특별자치시|도|시|군|구)\s+\S+/.test(t) && /로|길|동|읍|면/.test(t);
+    const isCategoryLine = (t) =>
+      /^[가-힣A-Za-z&·\s]+(?:>|›)/.test(t) ||
+      /^(음식점|카페|베이커리|주점|한식|중식|일식|양식|분식|치킨|고기|국밥|해산물|디저트|술집)$/.test(t.trim());
+
     for (const line of raw.split(/\r?\n/)) {
       const t = line.trim();
       if (!t) continue;
@@ -128,16 +134,32 @@ function readInput(file) {
         continue;
       }
       if (t.startsWith('#')) continue;
-      const cols = t.split(/\t|\s*\|\s*|\s*,\s*/).map((c) => c.trim());
-      const name = cols[0];
-      if (!name) continue;
-      places.push({
-        name,
-        folder,
-        address: cols[1] || '',
-        category: cols[2] || '',
-        memo: cols[3] || '',
-      });
+
+      if (/\t|\s\|\s|,/.test(t)) {
+        const cols = t.split(/\t|\s*\|\s*|\s*,\s*/).map((c) => c.trim());
+        const name = cols[0];
+        if (!name) continue;
+        places.push({
+          name,
+          folder,
+          address: cols[1] || '',
+          category: cols[2] || '',
+          memo: cols[3] || '',
+        });
+        continue;
+      }
+
+      // 구분자 없는 목록(앱·웹에서 그대로 복사한 경우): 이름 / 업종 / 주소 줄을 묶는다.
+      if (isAddressLine(t) || isCategoryLine(t)) {
+        const last = places[places.length - 1];
+        if (last) {
+          if (isAddressLine(t) && !last.address) last.address = t;
+          else if (isCategoryLine(t) && !last.category) last.category = t;
+          else if (isAddressLine(t) && last.address) last.address += ` ${t}`;
+        }
+        continue;
+      }
+      places.push({ name: t, folder, address: '', category: '', memo: '' });
     }
     return { syncedAt: new Date().toISOString(), places };
   }

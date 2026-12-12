@@ -658,7 +658,7 @@ export function App() {
             ))}
           </div>
 
-          {(districtsInRegion.length > 0 || hasActiveFilters) && (
+          {(districtsInRegion.length > 0 || hasActiveFilters || naverStarCount > 0) && (
             <div className="chip-row status-row" aria-label="세부 필터">
               {districtsInRegion.length > 0 && (
                 <>

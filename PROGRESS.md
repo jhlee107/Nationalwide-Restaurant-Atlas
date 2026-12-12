@@ -20,3 +20,11 @@
   - 통계청(KOSTAT) 정밀 17개 시·도 지도 + 클러스터링
   - 도로지도 복구 및 네이버 지도 JS API v3 연동 (`NaverRoadMap.tsx`)
   - 네이버 개인 저장 폴더 **`포르코`** 전용 핀·배지·필터 및 비식당 자동 제외 연동 모달 (`NaverBookmarkModal.tsx`)
+
+## 2026-12-12 네이버 별표·내 맛집 등록 개편
+- `Restaurant`에 `naverStarred`/`naverFolder(s)`/`naverPlaceId`/`naverPlaceUrl`/`naverMemo`, `addedBy`/`addedAt` 추가.
+- `src/data/naverStarred.ts`(스크립트 생성) + `scripts/sync-naver-bookmarks.mjs` 증분 동기화, `npm run sync:naver`.
+- 지도 초록 `★` 핀, `★ 네이버 별표` 칩, 상세 시트 `추천자 포르코`/`등록자 OOO` 뱃지.
+- `AddRestaurantModal`을 장소 검색(Photon→Nominatim, CORS 확인)→클릭 즉시 등록으로 교체. 네이버 링크·좌표 붙여넣기 보조, 등록자 별명 localStorage 기억.
+- 백업(JSON/CSV)에 `등록자` 포함, 불러오기 시 지역+이름 중복 건너뜀.
+- 네이버 로그인은 캡차 통과 후 "이 환경에서는 로그인할 수 없어요"(환경 차단)로 중단 → 목록은 data/naver-bookmarks.json 으로 받아 동기화.

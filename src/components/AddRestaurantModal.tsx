@@ -47,7 +47,7 @@ function composeAddress(parts: (string | undefined)[]): string {
   const seen = new Set<string>();
   const out: string[] = [];
   for (const p of parts) {
-    const v = (p || '').trim();
+    const v = (p || '').trim().replace(/^(\d+)\s+(\d+)$/, '$1-$2');
     if (!v || seen.has(v)) continue;
     seen.add(v);
     out.push(v);
@@ -75,7 +75,11 @@ async function searchPhoton(q: string, signal: AbortSignal): Promise<SearchHit[]
   url.searchParams.set('limit', '8');
   url.searchParams.set('lat', '37.4');
   url.searchParams.set('lon', '127.8');
-  const res = await fetch(url.toString(), { signal, headers: { Accept: 'application/json' } });
+  const res = await fetch(url.toString(), {
+    signal,
+    // Photon은 Accept-Language를 보고 지명 언어를 고른다. ko를 보내면 OSM의 한글 지명이 온다.
+    headers: { Accept: 'application/json', 'Accept-Language': 'ko' },
+  });
   if (!res.ok) throw new Error('photon failed');
   const data = await res.json();
   const features: any[] = Array.isArray(data?.features) ? data.features : [];
@@ -88,9 +92,7 @@ async function searchPhoton(q: string, signal: AbortSignal): Promise<SearchHit[]
       if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
       const name = String(p.name || p.street || '').trim();
       if (!name) return null;
-      const categoryText = [OSM_KIND_KO[p.osm_value] || p.osm_value || '', p.osm_key || '']
-        .filter(Boolean)
-        .join(' ');
+      const categoryText = OSM_KIND_KO[p.osm_value] || p.osm_value || '';
       const address = composeAddress([
         p.city || p.state,
         p.district || p.locality,
@@ -117,7 +119,11 @@ async function searchNominatim(q: string, signal: AbortSignal): Promise<SearchHi
   url.searchParams.set('accept-language', 'ko');
   url.searchParams.set('addressdetails', '1');
   url.searchParams.set('limit', '8');
-  const res = await fetch(url.toString(), { signal, headers: { Accept: 'application/json' } });
+  const res = await fetch(url.toString(), {
+    signal,
+    // Photon은 Accept-Language를 보고 지명 언어를 고른다. ko를 보내면 OSM의 한글 지명이 온다.
+    headers: { Accept: 'application/json', 'Accept-Language': 'ko' },
+  });
   if (!res.ok) throw new Error('nominatim failed');
   const rows: any[] = await res.json();
   return (Array.isArray(rows) ? rows : [])
@@ -147,6 +153,39 @@ async function searchNominatim(q: string, signal: AbortSignal): Promise<SearchHi
       } as SearchHit;
     })
     .filter(Boolean) as SearchHit[];
+}
+
+/** 좌표를 한글 주소로 되돌린다(Nominatim). Photon은 브라우저에서 영어 지명을 주는 경우가 있다. */
+async function reverseKoreanAddress(
+  lat: number,
+  lng: number
+): Promise<{ address: string; city?: string } | null> {
+  try {
+    const url = new URL('https://nominatim.openstreetmap.org/reverse');
+    url.searchParams.set('lat', String(lat));
+    url.searchParams.set('lon', String(lng));
+    url.searchParams.set('format', 'jsonv2');
+    url.searchParams.set('accept-language', 'ko');
+    url.searchParams.set('addressdetails', '1');
+    const res = await fetch(url.toString(), {
+      headers: { Accept: 'application/json' },
+      signal: AbortSignal.timeout(2500),
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    const a = data?.address || {};
+    const address = composeAddress([
+      a.city || a.province || a.state,
+      a.borough || a.county,
+      a.suburb || a.quarter || a.neighbourhood,
+      a.road,
+      a.house_number,
+    ]);
+    if (!address) return null;
+    return { address, city: a.borough || a.city_district || a.county || undefined };
+  } catch {
+    return null;
+  }
 }
 
 /** 네이버 지도 공유 텍스트·링크·좌표에서 위치를 뽑아낸다. */
@@ -320,12 +359,26 @@ export const AddRestaurantModal: React.FC<AddRestaurantModalProps> = ({
     };
   };
 
-  const handleHitClick = (hit: SearchHit) => {
+  const [saving, setSaving] = useState(false);
+
+  const handleHitClick = async (hit: SearchHit) => {
     if (hit.existing) {
       onOpenExisting(hit.existing);
       return;
     }
-    onSave(restaurantFromHit(hit));
+    setSaving(true);
+    const korean = await reverseKoreanAddress(hit.lat, hit.lng);
+    const enriched: SearchHit = korean
+      ? {
+          ...hit,
+          address: korean.address,
+          city: korean.city
+            ? guessCityFromAddress(korean.address, guessRegion(hit.lat, hit.lng, korean.address))
+            : hit.city,
+        }
+      : hit;
+    setSaving(false);
+    onSave(restaurantFromHit(enriched));
     setSavedName(hit.name);
   };
 
@@ -474,7 +527,14 @@ export const AddRestaurantModal: React.FC<AddRestaurantModalProps> = ({
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                 />
-                {searching && (
+                {saving && (
+                  <Loader2
+                    size={15}
+                    className="spin"
+                    style={{ position: 'absolute', right: 12, top: 13, color: '#03C75A' }}
+                  />
+                )}
+                {searching && !saving && (
                   <Loader2
                     size={15}
                     className="spin"
@@ -549,7 +609,8 @@ export const AddRestaurantModal: React.FC<AddRestaurantModalProps> = ({
                   <button
                     key={hit.key}
                     type="button"
-                    onClick={() => handleHitClick(hit)}
+                    onClick={() => void handleHitClick(hit)}
+                    disabled={saving}
                     style={{
                       display: 'flex',
                       alignItems: 'center',
