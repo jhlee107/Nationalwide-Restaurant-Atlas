@@ -46,8 +46,16 @@ const FALLBACK_ROAD = {
   subdomains: 'abcd',
 };
 
-const NATIONAL_CENTER: [number, number] = [36.3, 127.8];
-const NATIONAL_ZOOM = 7;
+const NATIONAL_CENTER: [number, number] = [36.35, 127.85];
+const KOREA_BOUNDS = L.latLngBounds([
+  [33.05, 124.4],
+  [38.65, 132.0],
+]);
+
+function nationalZoom(): number {
+  if (typeof window === 'undefined') return 7;
+  return window.innerWidth >= 1000 ? 8 : 7;
+}
 const METRO_REGIONS: RegionCode[] = [
   'seoul',
   'busan',
@@ -192,8 +200,8 @@ export const NaverRoadMap: React.FC<NaverRoadMapProps> = ({
       map.project([r.coordinates.lat, r.coordinates.lng], zoom);
 
     // --- Tiers -------------------------------------------------------------
-    // z<=8  : nationwide aggregate bubbles (grid, ~100px cells)
-    // z9-10 : regional/city aggregate bubbles (grid, ~72px cells)
+    // z<=8  : nationwide aggregate bubbles (grid, ~108px cells)
+    // z9-10 : city/district bubbles, viewport only (grid, ~64px cells)
     // z11-12: dense grid clustering inside the viewport
     // z>=13 : individual pins inside the viewport (grid fallback above 400)
     let inPlay: Restaurant[];
@@ -202,8 +210,8 @@ export const NaverRoadMap: React.FC<NaverRoadMapProps> = ({
       inPlay = spots;
       cellPx = 108;
     } else if (zoom <= 10) {
-      inPlay = spots;
-      cellPx = 74;
+      inPlay = spots.filter((r) => bounds.contains([r.coordinates.lat, r.coordinates.lng]));
+      cellPx = 64;
     } else if (zoom <= 12) {
       inPlay = spots.filter((r) => bounds.contains([r.coordinates.lat, r.coordinates.lng]));
       cellPx = zoom <= 11 ? 54 : 34;
@@ -239,15 +247,16 @@ export const NaverRoadMap: React.FC<NaverRoadMapProps> = ({
       const size = Math.min(62, Math.round(34 + Math.sqrt(count) * 3.2));
       const areaName =
         zoom <= 10 ? dominantRegions(c.items) : c.items[0].city.split(' ')[0] || dominantRegions(c.items);
+      const showName = count >= 6 || zoom >= 12;
       const icon = L.divIcon({
         className: '',
-        iconSize: [size, size + 16],
+        iconSize: [size, size + (showName ? 16 : 0)],
         iconAnchor: [size / 2, size / 2],
         html: `<div class="map-cluster-wrap">
             <div class="map-cluster" style="width:${size}px;height:${size}px;">
               <span class="map-cluster-count">${count.toLocaleString()}</span>
             </div>
-            <span class="map-cluster-name">${areaName}</span>
+            ${showName ? `<span class="map-cluster-name">${areaName}</span>` : ''}
           </div>`,
       });
       const marker = L.marker([c.lat, c.lng], {
@@ -258,7 +267,7 @@ export const NaverRoadMap: React.FC<NaverRoadMapProps> = ({
       })
         .addTo(layer)
         .on('click', () => {
-          const targetZoom = Math.min(16, map.getZoom() + (zoom <= 8 ? 3 : 2));
+          const targetZoom = Math.min(16, map.getZoom() + (zoom <= 8 ? 2 : 1));
           map.flyTo([c.lat, c.lng], targetZoom, { duration: 0.5 });
         });
 
@@ -313,12 +322,13 @@ export const NaverRoadMap: React.FC<NaverRoadMapProps> = ({
 
     const map = L.map(elRef.current, {
       center: NATIONAL_CENTER,
-      zoom: NATIONAL_ZOOM,
+      zoom: nationalZoom(),
       zoomControl: false,
       minZoom: 6,
-      maxZoom: 18,
+      maxZoom: 17,
       preferCanvas: true,
-      worldCopyJump: true,
+      maxBounds: KOREA_BOUNDS.pad(0.35),
+      maxBoundsViscosity: 0.7,
       attributionControl: true,
     });
     L.control.zoom({ position: 'bottomright' }).addTo(map);
@@ -429,7 +439,7 @@ export const NaverRoadMap: React.FC<NaverRoadMapProps> = ({
       }
     }
     if (region === 'all') {
-      map.flyTo(NATIONAL_CENTER, NATIONAL_ZOOM, { duration: 0.6 });
+      map.flyTo(NATIONAL_CENTER, nationalZoom(), { duration: 0.6 });
       return;
     }
     const meta = REGIONS[region];
@@ -449,7 +459,7 @@ export const NaverRoadMap: React.FC<NaverRoadMapProps> = ({
     const found = allRestaurants.find((r) => r.id === selectedRestaurantId);
     if (!found) return;
     const zoom = Math.max(map.getZoom(), 14);
-    const offset = detailOpen && isNarrow() ? 150 : 0;
+    const offset = detailOpen && isNarrow() ? Math.round(window.innerHeight * 0.34) : 0;
     const point = map.project([found.coordinates.lat, found.coordinates.lng], zoom);
     const target = map.unproject(point.add([0, offset]), zoom);
     map.flyTo(target, zoom, { duration: 0.55 });
@@ -463,7 +473,7 @@ export const NaverRoadMap: React.FC<NaverRoadMapProps> = ({
   }, [selectedRegion]);
 
   return (
-    <div className="naver-map">
+    <div className={`naver-map ${detailOpen ? 'detail-open' : ''}`}>
       <div ref={elRef} className="naver-map-canvas" />
 
       {/* Map style switcher (one control, two choices) */}

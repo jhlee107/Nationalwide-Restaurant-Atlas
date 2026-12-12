@@ -692,12 +692,7 @@ export function App() {
               )}
             </div>
           )}
-        </header>
-
-        {/* ---------- Overflow menu ---------- */}
-        {showMenu && (
-          <>
-            <div className="menu-scrim" onClick={() => setShowMenu(false)} />
+          {showMenu && (
             <div className="app-menu" role="menu">
               <div className="app-menu-stats">
                 <strong>{stats.total.toLocaleString()}</strong>곳 ·{' '}
@@ -773,8 +768,13 @@ export function App() {
                 <RotateCcw size={15} /> 필터 초기화
               </button>
             </div>
-          </>
+          )}
+        </header>
+
+        {showMenu && (
+          <div className="menu-scrim" onClick={() => setShowMenu(false)} />
         )}
+
         <input
           ref={fileInputRef}
           type="file"
