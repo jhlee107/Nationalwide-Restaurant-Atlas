@@ -6,3 +6,8 @@ dist/
 .DS_Store
 *.log
 *.tsbuildinfo
+.scratch/
+.tmp-atlas-entry.*
+node_modules/
+dist/
+tsconfig.tsbuildinfo
