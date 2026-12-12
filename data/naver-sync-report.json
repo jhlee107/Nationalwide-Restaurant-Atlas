@@ -1,0 +1,429 @@
+{
+  "syncedAt": "2026-12-12T02:40:02.467Z",
+  "input": "data/naver-bookmarks.json",
+  "total": 59,
+  "matched": 10,
+  "added": 49,
+  "folders": [
+    {
+      "name": "포르코 멋집",
+      "count": 59
+    }
+  ],
+  "skipped": [],
+  "places": [
+    {
+      "name": "짬뽕에미치다",
+      "folder": "포르코 멋집",
+      "restaurantId": "naver-1r5e4b",
+      "isNew": true,
+      "hasCoords": true
+    },
+    {
+      "name": "조선옥",
+      "folder": "포르코 멋집",
+      "restaurantId": "seoul-b1-15",
+      "isNew": false,
+      "hasCoords": true
+    },
+    {
+      "name": "부암동 7번지 제빵소",
+      "folder": "포르코 멋집",
+      "restaurantId": "naver-14xr2vw",
+      "isNew": true,
+      "hasCoords": true
+    },
+    {
+      "name": "희작",
+      "folder": "포르코 멋집",
+      "restaurantId": "naver-pzwxd4",
+      "isNew": true,
+      "hasCoords": true
+    },
+    {
+      "name": "아이노가든키친",
+      "folder": "포르코 멋집",
+      "restaurantId": "naver-1da38uj",
+      "isNew": true,
+      "hasCoords": true
+    },
+    {
+      "name": "오덕새",
+      "folder": "포르코 멋집",
+      "restaurantId": "naver-1rercv",
+      "isNew": true,
+      "hasCoords": true
+    },
+    {
+      "name": "개뿔",
+      "folder": "포르코 멋집",
+      "restaurantId": "naver-1n7bd95",
+      "isNew": true,
+      "hasCoords": true
+    },
+    {
+      "name": "책읽는고양이",
+      "folder": "포르코 멋집",
+      "restaurantId": "naver-4qzggc",
+      "isNew": true,
+      "hasCoords": true
+    },
+    {
+      "name": "산1-1",
+      "folder": "포르코 멋집",
+      "restaurantId": "naver-1hy56mg",
+      "isNew": true,
+      "hasCoords": true
+    },
+    {
+      "name": "여수서대",
+      "folder": "포르코 멋집",
+      "restaurantId": "naver-11yn64l",
+      "isNew": true,
+      "hasCoords": true
+    },
+    {
+      "name": "타미",
+      "folder": "포르코 멋집",
+      "restaurantId": "naver-wudr0k",
+      "isNew": true,
+      "hasCoords": true
+    },
+    {
+      "name": "코기토 cogito",
+      "folder": "포르코 멋집",
+      "restaurantId": "naver-1wm7o6f",
+      "isNew": true,
+      "hasCoords": true
+    },
+    {
+      "name": "우정식육식당",
+      "folder": "포르코 멋집",
+      "restaurantId": "jn-b1-3",
+      "isNew": false,
+      "hasCoords": true
+    },
+    {
+      "name": "SUKSAN",
+      "folder": "포르코 멋집",
+      "restaurantId": "naver-lcufzz",
+      "isNew": true,
+      "hasCoords": true
+    },
+    {
+      "name": "중화백반 강남구청점",
+      "folder": "포르코 멋집",
+      "restaurantId": "naver-141qzvx",
+      "isNew": true,
+      "hasCoords": true
+    },
+    {
+      "name": "올드문래",
+      "folder": "포르코 멋집",
+      "restaurantId": "naver-nx8bnr",
+      "isNew": true,
+      "hasCoords": true
+    },
+    {
+      "name": "부철이네",
+      "folder": "포르코 멋집",
+      "restaurantId": "naver-16n9qu3",
+      "isNew": true,
+      "hasCoords": true
+    },
+    {
+      "name": "상촌식당",
+      "folder": "포르코 멋집",
+      "restaurantId": "naver-17l0x7u",
+      "isNew": true,
+      "hasCoords": true
+    },
+    {
+      "name": "리제로 서울 서촌 광화문 본점",
+      "folder": "포르코 멋집",
+      "restaurantId": "naver-txcnww",
+      "isNew": true,
+      "hasCoords": true
+    },
+    {
+      "name": "도토리브라더스 광화문본점",
+      "folder": "포르코 멋집",
+      "restaurantId": "naver-66i6uf",
+      "isNew": true,
+      "hasCoords": true
+    },
+    {
+      "name": "만배식당",
+      "folder": "포르코 멋집",
+      "restaurantId": "naver-ndp43z",
+      "isNew": true,
+      "hasCoords": true
+    },
+    {
+      "name": "탐나는식당몸국,고사리해장국 서호점",
+      "folder": "포르코 멋집",
+      "restaurantId": "naver-16vq1y5",
+      "isNew": true,
+      "hasCoords": true
+    },
+    {
+      "name": "수까락",
+      "folder": "포르코 멋집",
+      "restaurantId": "naver-gen02o",
+      "isNew": true,
+      "hasCoords": true
+    },
+    {
+      "name": "주문진 백년횟집",
+      "folder": "포르코 멋집",
+      "restaurantId": "naver-s8oa4k",
+      "isNew": true,
+      "hasCoords": true
+    },
+    {
+      "name": "형제칼국수",
+      "folder": "포르코 멋집",
+      "restaurantId": "gangwon-hyeongje-jangkal",
+      "isNew": false,
+      "hasCoords": true
+    },
+    {
+      "name": "테라로사 사천해변점",
+      "folder": "포르코 멋집",
+      "restaurantId": "naver-1nb0fm2",
+      "isNew": true,
+      "hasCoords": true
+    },
+    {
+      "name": "순두부젤라또 2호점",
+      "folder": "포르코 멋집",
+      "restaurantId": "naver-1m18ma4",
+      "isNew": true,
+      "hasCoords": true
+    },
+    {
+      "name": "주문진곰치국",
+      "folder": "포르코 멋집",
+      "restaurantId": "naver-1mkz4iy",
+      "isNew": true,
+      "hasCoords": true
+    },
+    {
+      "name": "옛날삼교리막국수",
+      "folder": "포르코 멋집",
+      "restaurantId": "naver-rudovj",
+      "isNew": true,
+      "hasCoords": true
+    },
+    {
+      "name": "강릉빵다방",
+      "folder": "포르코 멋집",
+      "restaurantId": "gw-b1-33",
+      "isNew": false,
+      "hasCoords": true
+    },
+    {
+      "name": "해성집",
+      "folder": "포르코 멋집",
+      "restaurantId": "naver-qxxfr3",
+      "isNew": true,
+      "hasCoords": true
+    },
+    {
+      "name": "테라로사 강릉 신라모노그램점",
+      "folder": "포르코 멋집",
+      "restaurantId": "naver-10kc1we",
+      "isNew": true,
+      "hasCoords": true
+    },
+    {
+      "name": "델피노 더엠브로시아",
+      "folder": "포르코 멋집",
+      "restaurantId": "naver-hrm752",
+      "isNew": true,
+      "hasCoords": true
+    },
+    {
+      "name": "요란한부엌",
+      "folder": "포르코 멋집",
+      "restaurantId": "naver-14qnuld",
+      "isNew": true,
+      "hasCoords": true
+    },
+    {
+      "name": "고구려짬뽕집",
+      "folder": "포르코 멋집",
+      "restaurantId": "naver-3cavrg",
+      "isNew": true,
+      "hasCoords": true
+    },
+    {
+      "name": "청리움",
+      "folder": "포르코 멋집",
+      "restaurantId": "naver-15jrjz8",
+      "isNew": true,
+      "hasCoords": true
+    },
+    {
+      "name": "독천식당",
+      "folder": "포르코 멋집",
+      "restaurantId": "jeonnam-mokpo-dokcheon",
+      "isNew": false,
+      "hasCoords": true
+    },
+    {
+      "name": "남도술상 마포용강점",
+      "folder": "포르코 멋집",
+      "restaurantId": "naver-1c5gtvq",
+      "isNew": true,
+      "hasCoords": true
+    },
+    {
+      "name": "수암풍천장어",
+      "folder": "포르코 멋집",
+      "restaurantId": "naver-dk5iqk",
+      "isNew": true,
+      "hasCoords": true
+    },
+    {
+      "name": "만수정",
+      "folder": "포르코 멋집",
+      "restaurantId": "naver-12t7gxz",
+      "isNew": true,
+      "hasCoords": true
+    },
+    {
+      "name": "행화촌",
+      "folder": "포르코 멋집",
+      "restaurantId": "naver-1jd5uo5",
+      "isNew": true,
+      "hasCoords": true
+    },
+    {
+      "name": "조조칼국수 광교점",
+      "folder": "포르코 멋집",
+      "restaurantId": "naver-s4eeev",
+      "isNew": true,
+      "hasCoords": true
+    },
+    {
+      "name": "군포해물탕",
+      "folder": "포르코 멋집",
+      "restaurantId": "naver-16n9n77",
+      "isNew": true,
+      "hasCoords": true
+    },
+    {
+      "name": "노을조개 거북섬",
+      "folder": "포르코 멋집",
+      "restaurantId": "gg-b2-54",
+      "isNew": false,
+      "hasCoords": true
+    },
+    {
+      "name": "은희네손칼국수",
+      "folder": "포르코 멋집",
+      "restaurantId": "gg-b2-52",
+      "isNew": false,
+      "hasCoords": true
+    },
+    {
+      "name": "곤봉식객",
+      "folder": "포르코 멋집",
+      "restaurantId": "gg-b2-53",
+      "isNew": false,
+      "hasCoords": true
+    },
+    {
+      "name": "향촌 매운탕",
+      "folder": "포르코 멋집",
+      "restaurantId": "naver-1lutr",
+      "isNew": true,
+      "hasCoords": true
+    },
+    {
+      "name": "고향집",
+      "folder": "포르코 멋집",
+      "restaurantId": "gw-b3-38",
+      "isNew": false,
+      "hasCoords": true
+    },
+    {
+      "name": "용바위식당",
+      "folder": "포르코 멋집",
+      "restaurantId": "gw-b3-37",
+      "isNew": false,
+      "hasCoords": true
+    },
+    {
+      "name": "우대옥 사당본점",
+      "folder": "포르코 멋집",
+      "restaurantId": "naver-8qkb0g",
+      "isNew": true,
+      "hasCoords": true
+    },
+    {
+      "name": "모심정",
+      "folder": "포르코 멋집",
+      "restaurantId": "naver-l0usjp",
+      "isNew": true,
+      "hasCoords": true
+    },
+    {
+      "name": "계림주막",
+      "folder": "포르코 멋집",
+      "restaurantId": "naver-3h94r",
+      "isNew": true,
+      "hasCoords": true
+    },
+    {
+      "name": "지장산막국수 본점",
+      "folder": "포르코 멋집",
+      "restaurantId": "naver-2wfa2s",
+      "isNew": true,
+      "hasCoords": true
+    },
+    {
+      "name": "미미향",
+      "folder": "포르코 멋집",
+      "restaurantId": "naver-1jx1n2b",
+      "isNew": true,
+      "hasCoords": true
+    },
+    {
+      "name": "참나무쟁이",
+      "folder": "포르코 멋집",
+      "restaurantId": "naver-r1wg00",
+      "isNew": true,
+      "hasCoords": true
+    },
+    {
+      "name": "고모리 민들레울",
+      "folder": "포르코 멋집",
+      "restaurantId": "naver-fcskrl",
+      "isNew": true,
+      "hasCoords": true
+    },
+    {
+      "name": "무등산 식당",
+      "folder": "포르코 멋집",
+      "restaurantId": "naver-171fubn",
+      "isNew": true,
+      "hasCoords": true
+    },
+    {
+      "name": "송아네집",
+      "folder": "포르코 멋집",
+      "restaurantId": "naver-w9ufh",
+      "isNew": true,
+      "hasCoords": true
+    },
+    {
+      "name": "시골집",
+      "folder": "포르코 멋집",
+      "restaurantId": "naver-r1rbfm",
+      "isNew": true,
+      "hasCoords": true
+    }
+  ]
+}

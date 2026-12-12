@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "sync:naver": "node scripts/sync-naver-bookmarks.mjs"
+    "sync:naver": "node scripts/sync-naver-bookmarks.mjs",
+    "fetch:naver": "node scripts/fetch-naver-share.mjs",
+    "update:naver": "node scripts/fetch-naver-share.mjs && node scripts/sync-naver-bookmarks.mjs"
   },
   "dependencies": {
     "leaflet": "^1.9.4",

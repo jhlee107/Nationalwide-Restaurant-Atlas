@@ -71,7 +71,8 @@ const isFood = (name, category) => {
 };
 
 function guessCategory(text) {
-  if (/카페|베이커리|빵|디저트|케이크|도넛|커피|아이스크림|떡/.test(text)) return '베이커리·디저트';
+  if (/카페|베이커리|빵|디저트|케이크|도넛|커피|아이스크림|떡|문화공간|갤러리|카페테리아/.test(text))
+    return '베이커리·디저트';
   if (/횟집|회|해물|해산|초밥|스시|오마카세|장어|조개|대게|꽃게|생선|물회|아귀|복어|낙지/.test(text)) return '해산물';
   if (/면|국수|냉면|막국수|칼국수|라면|라멘|우동|파스타|짬뽕|짜장|소바|쌀국수/.test(text)) return '면·국수';
   if (/중식|중국집|분식|떡볶이|만두|김밥|순대|돈까스|돈가스|타코|버거|피자|양식|일식/.test(text)) return '중식·분식';
@@ -100,8 +101,43 @@ const PROVINCE_KEYWORDS = [
   ['gyeongnam', ['경남', '창원', '진주', '통영', '김해', '거제', '양산']],
 ];
 
+/**
+ * 2026년 전남·광주 통합으로 주소가 '전남광주통합특별시 …'(도로명은 '전남광주 …')로 온다.
+ * 광주 자치구는 광주광역시로, 나머지(목포·여수 등 전남 시·군)는 전남으로 되돌려 판정한다.
+ */
+const normalizeRegionText = (text) =>
+  String(text || '')
+    .replace(/전남광주(?:통합특별시)?\s*(광주|동구|서구|남구|북구|광산구)/, '광주광역시 $1')
+    .replace(/전남광주(?:통합특별시)?/, '전남');
+
+/**
+ * 주소 앞머리의 시·도를 먼저 본다. '경기도 광주시'(경기)와 '광주광역시'(광주),
+ * '전남 목포시'(전남)처럼 시·군 이름이 다른 시·도 이름을 품은 경우를 가른다.
+ */
+const PROVINCE_PREFIX = [
+  ['seoul', /^서울/],
+  ['busan', /^부산/],
+  ['daegu', /^대구/],
+  ['incheon', /^인천/],
+  ['gwangju', /^광주/],
+  ['daejeon', /^대전/],
+  ['ulsan', /^울산/],
+  ['sejong', /^세종/],
+  ['gyeonggi', /^경기/],
+  ['gangwon', /^강원/],
+  ['chungbuk', /^충북|^충청북도/],
+  ['chungnam', /^충남|^충청남도/],
+  ['jeonbuk', /^전북|^전라북도/],
+  ['jeonnam', /^전남|^전라남도/],
+  ['gyeongbuk', /^경북|^경상북도/],
+  ['gyeongnam', /^경남|^경상남도/],
+  ['jeju', /^제주/],
+];
+
 const matchRegionInText = (text) => {
-  for (const [code, kws] of PROVINCE_KEYWORDS) if (kws.some((k) => text.includes(k))) return code;
+  const t = normalizeRegionText(text).trim();
+  for (const [code, re] of PROVINCE_PREFIX) if (re.test(t)) return code;
+  for (const [code, kws] of PROVINCE_KEYWORDS) if (kws.some((k) => t.includes(k))) return code;
   return null;
 };
 const guessRegionFromText = (text) => matchRegionInText(text) || 'seoul';
@@ -340,7 +376,11 @@ for (const p of normalized) {
   }
   if (!matched && candidates.length >= 1) {
     const region = coords ? findNearestRegion(coords.lat, coords.lng) : guessRegionFromText(p.address);
-    matched = candidates.find((c) => c.region === region) || null;
+    // 좌표가 있으면 같은 시·도의 동명 식당이라도 10km 넘게 떨어지면 다른 집으로 본다.
+    const near = candidates.find(
+      (c) => c.region === region && (!coords || haversine(coords, c.coordinates) < 10000)
+    );
+    matched = near || null;
   }
 
   // 주소가 있으면 주소의 시·도를 우선하고, 없을 때만 좌표 최근접으로 판정한다.

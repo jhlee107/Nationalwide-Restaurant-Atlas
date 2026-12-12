@@ -30,13 +30,21 @@ bash scripts/deploy-gh-pages.sh
 네이버 지도에 저장(별표)해 둔 식당을 아틀라스에 반영하고, 앞으로 목록이 바뀔 때마다 중복 없이 다시 반영합니다.
 
 ```bash
-# 1) 네이버 지도 저장 목록을 data/naver-bookmarks.json 으로 둔다
+# 1) 네이버 지도 저장 폴더 '공유 링크'로 목록을 받는다(로그인 불필요)
+npm run fetch:naver -- https://naver.me/xwo150WN   # 기본값이 이 링크(포르코 멋집)
+# → data/naver-bookmarks.json (폴더명·이름·주소·업종·좌표·placeId·placeUrl)
 # 2) 동기화 (기존 2,800곳과 이름·좌표로 매칭, 없으면 신규 추가)
 npm run sync:naver            # = node scripts/sync-naver-bookmarks.mjs
 # 미리보기만:  node scripts/sync-naver-bookmarks.mjs --check
 # 좌표 없는 항목 지오코딩 끄기:  ... --no-geocode
+# 한 번에:  npm run update:naver
 ```
 
+- 공유 링크 조회는 로그인 없이 되는 공개 API입니다:
+  `https://naver.me/{code}` → `map.naver.com/p/favorite/myPlace/folder/{shareId}` →
+  `https://pages.map.naver.com/save-pages/api/maps-bookmark/v3/shares/{shareId}/bookmarks`
+  (`placeInfo=true`는 페이지당 20개까지만, `placeInfo=false&limit=5000`은 전체를 한 번에).
+  비공개 폴더는 shareId로도 열리지 않습니다. 폴더를 공유 상태로 두는 동안만 자동 갱신할 수 있습니다.
 - 결과 파일: `src/data/naverStarred.ts` (스크립트가 자동 생성, 손으로 고치지 않음)
 - 리포트: `data/naver-sync-report.json` (매칭/신규/제외 수, 폴더별 건수)
 - 매번 **입력 전체를 기준으로 다시 계산**하므로, 네이버에서 저장을 풀면 다음 동기화에서도 빠집니다.
