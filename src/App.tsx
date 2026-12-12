@@ -9,6 +9,8 @@ import {
   Plus,
   RotateCcw,
   Search,
+  Share2,
+  Smartphone,
   Tv,
   Upload,
   Utensils,
@@ -17,6 +19,7 @@ import {
 import { NaverRoadMap } from './components/NaverRoadMap';
 import { RestaurantDetailDrawer } from './components/RestaurantDetailDrawer';
 import { TrailsPanel } from './components/TrailsPanel';
+import { InstallGuideModal } from './components/InstallGuideModal';
 import { REGION_LIST, REGIONS } from './data/koreaMap';
 import {
   FOOD_CATEGORIES,
@@ -83,6 +86,7 @@ export function App() {
   // Modals
   const [showAddModal, setShowAddModal] = useState(false);
   const [showPorcoModal, setShowPorcoModal] = useState(false);
+  const [showInstallGuide, setShowInstallGuide] = useState(false);
   const [editingRestaurant, setEditingRestaurant] = useState<Restaurant | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [visibleCount, setVisibleCount] = useState(60);
@@ -116,6 +120,16 @@ export function App() {
     return () => {
       cancelled = true;
     };
+  }, []);
+
+  // PWA 바로가기(?action=add, ?filter=naver) 처리
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('filter') === 'naver') setStatusFilter('naver');
+    if (params.get('action') === 'add') {
+      setEditingRestaurant(null);
+      setShowAddModal(true);
+    }
   }, []);
 
   // Keep the map context pill right under the floating bar (it grows when a
@@ -423,6 +437,30 @@ export function App() {
         ? `'${r.name}'을(를) 네이버 별표 목록에서 뺐습니다.`
         : `'${r.name}'을(를) 네이버 별표에 담았습니다.`
     );
+  };
+
+  const SITE_URL = 'https://jhlee107.github.io/Nationalwide-Restaurant-Atlas/';
+
+  const handleShareLink = async () => {
+    const payload = {
+      title: '전국 맛집 아틀라스',
+      text: '방송·유튜브에 소개된 전국 맛집 2,800여 곳을 한 장의 지도에서',
+      url: SITE_URL,
+    };
+    if (typeof navigator !== 'undefined' && navigator.share) {
+      try {
+        await navigator.share(payload);
+        return;
+      } catch {
+        // 사용자가 취소했거나 공유 시트를 못 열었다 → 복사로 대체
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(SITE_URL);
+      showToast('링크를 복사했습니다. 카톡·문자에 붙여넣으세요.');
+    } catch {
+      showToast(`링크: ${SITE_URL}`);
+    }
   };
 
   const handleImportFile = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -747,6 +785,24 @@ export function App() {
                 <span className="n-badge">★</span> 네이버 별표 불러오기 · 관리
                 {naverStarCount > 0 ? ` (${naverStarCount})` : ''}
               </button>
+              <button
+                className="app-menu-item"
+                onClick={() => {
+                  setShowMenu(false);
+                  void handleShareLink();
+                }}
+              >
+                <Share2 size={15} /> 링크 공유하기
+              </button>
+              <button
+                className="app-menu-item"
+                onClick={() => {
+                  setShowMenu(false);
+                  setShowInstallGuide(true);
+                }}
+              >
+                <Smartphone size={15} /> 홈 화면에 앱 설치
+              </button>
               <div className="app-menu-sep" />
               <button
                 className="app-menu-item"
@@ -1064,6 +1120,15 @@ export function App() {
               setEditingRestaurant(null);
               setSelectedRestaurantId(r.id);
               showToast(`'${r.name}'은(는) 이미 아틀라스에 있습니다.`);
+            }}
+          />
+        )}
+        {showInstallGuide && (
+          <InstallGuideModal
+            onClose={() => setShowInstallGuide(false)}
+            onShare={() => {
+              setShowInstallGuide(false);
+              void handleShareLink();
             }}
           />
         )}
