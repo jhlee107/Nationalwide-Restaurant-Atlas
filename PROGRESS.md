@@ -28,3 +28,8 @@
 - `AddRestaurantModal`을 장소 검색(Photon→Nominatim, CORS 확인)→클릭 즉시 등록으로 교체. 네이버 링크·좌표 붙여넣기 보조, 등록자 별명 localStorage 기억.
 - 백업(JSON/CSV)에 `등록자` 포함, 불러오기 시 지역+이름 중복 건너뜀.
 - 네이버 로그인은 캡차 통과 후 "이 환경에서는 로그인할 수 없어요"(환경 차단)로 중단 → 목록은 data/naver-bookmarks.json 으로 받아 동기화.
+
+## 2026-12-12 PWA·공유
+- PWA: `public/manifest.webmanifest`(standalone, 아이콘 192/512/maskable, 바로가기), `public/sw.js`(셸 캐시, 페이지 네트워크 우선), `src/main.tsx` 등록.
+- 아이콘·OG: `scripts/generate-app-assets.py` → `public/icons/*.png`, `public/og-image.png`(1200×630).
+- 공유: `index.html` OG/Twitter 카드, 메뉴에 `링크 공유하기`·`홈 화면에 앱 설치` 안내 모달, `?action=add`/`?filter=naver` 바로가기.

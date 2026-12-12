@@ -72,3 +72,16 @@ npm run sync:naver            # = node scripts/sync-naver-bookmarks.mjs
 3. 필요하면 `엑셀(CSV)`로 내려받아 `등록자` 열 기준으로 확인합니다.
 
 네이버 별표처럼 모두에게 같은 목록은 위 `sync:naver`로 만들어 `main`에 올려 배포하면 모든 사용자 화면에 함께 반영됩니다.
+
+## 앱 설치(PWA)·공유 미리보기 (2026-12)
+
+- `public/manifest.webmanifest`: 이름 `전국 맛집 아틀라스`, `display: standalone`, 시작/범위 `/Nationalwide-Restaurant-Atlas/`,
+  아이콘 192·512·maskable, 바로가기(`?action=add`, `?filter=naver`).
+- 아이콘·OG 이미지는 `python3 scripts/generate-app-assets.py`로 다시 만든다(`public/icons/*`, `public/og-image.png` 1200×630).
+- `public/sw.js`: 셸만 캐시하는 최소 서비스 워커. **페이지는 네트워크 우선**이라 새 배포가 바로 반영되고,
+  해시가 붙은 `/assets/*`만 캐시 우선이다. 지도 타일·폰트·검색 API는 건드리지 않는다. `src/main.tsx`에서 배포본에만 등록.
+- `index.html`: Open Graph(카카오톡·슬랙 미리보기)·Twitter Card·apple-touch-icon·manifest.
+- 앱 안 `···` 메뉴: `링크 공유하기`(Web Share API, 미지원 시 클립보드 복사), `홈 화면에 앱 설치`(Safari/Chrome/카톡 인앱 안내).
+
+카카오톡 미리보기는 카카오 디벨로퍼스의 캐시 때문에 처음 한 번은 예전 이미지가 보일 수 있다.
+(카카오톡 공유 디버거에서 URL 캐시를 지우면 새 이미지가 나온다.)
