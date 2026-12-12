@@ -16,7 +16,7 @@ import {
   Youtube,
 } from 'lucide-react';
 import { REGIONS } from '../data/koreaMap';
-import { getTvTier, isYouTubeChannel } from '../data/restaurants';
+import { isYouTubeChannel } from '../data/catalog';
 import { Restaurant, UserNote } from '../types';
 import { DEFAULT_USER_NOTE } from '../utils/storage';
 
@@ -43,13 +43,12 @@ export const RestaurantDetailDrawer: React.FC<RestaurantDetailDrawerProps> = ({
 }) => {
   const [copied, setCopied] = useState(false);
   const regionMeta = REGIONS[restaurant.region];
-  const tvTier = getTvTier(restaurant.tvCount);
 
   const handleCopyAddress = async () => {
     try {
       await navigator.clipboard.writeText(restaurant.address);
       setCopied(true);
-      onShowToast('주소를 클립보드에 복사했습니다.');
+      onShowToast('주소를 복사했습니다.');
       setTimeout(() => setCopied(false), 1800);
     } catch {
       onShowToast('주소 복사에 실패했습니다.');
@@ -66,21 +65,13 @@ export const RestaurantDetailDrawer: React.FC<RestaurantDetailDrawerProps> = ({
           ? new Date().toISOString().slice(0, 10)
           : note.visitDate,
     });
-    onShowToast(
-      nextVisited
-        ? `'${restaurant.name}' 방문 도장을 찍었습니다!`
-        : '방문 도장을 취소했습니다.'
-    );
+    onShowToast(nextVisited ? `'${restaurant.name}' 방문 도장!` : '방문 표시를 해제했습니다.');
   };
 
   const toggleBookmarked = () => {
     const next = !note.bookmarked;
     onUpdateNote(restaurant.id, { ...note, bookmarked: next });
-    onShowToast(
-      next
-        ? `'${restaurant.name}'을(를) 가고 싶은 곳에 저장했습니다.`
-        : '가고 싶은 곳에서 해제했습니다.'
-    );
+    onShowToast(next ? `'${restaurant.name}' 찜에 저장했습니다.` : '찜을 해제했습니다.');
   };
 
   const isPorco = Boolean(
@@ -95,24 +86,26 @@ export const RestaurantDetailDrawer: React.FC<RestaurantDetailDrawerProps> = ({
     onUpdateNote(restaurant.id, { ...note, labels: nextLabels });
     onShowToast(
       nextLabels.includes('포르코')
-        ? `'${restaurant.name}'에 '포르코' 라벨을 표시했습니다.`
+        ? `'${restaurant.name}'에 '포르코' 라벨을 추가했습니다.`
         : `'${restaurant.name}'의 '포르코' 라벨을 해제했습니다.`
     );
   };
 
-  const naverSearchQuery = encodeURIComponent(`${regionMeta.shortName} ${restaurant.name}`);
-  const kakaoSearchQuery = encodeURIComponent(`${regionMeta.shortName} ${restaurant.name}`);
+  const naverUrl = `https://map.naver.com/p/search/${encodeURIComponent(
+    `${regionMeta.shortName} ${restaurant.name}`
+  )}`;
 
   return (
     <aside className="detail-drawer" aria-label="맛집 상세 정보">
-      {/* Editorial Hero Header */}
+      <div className="sheet-handle sheet-handle-dark" aria-hidden />
       <div className="drawer-hero">
         <button className="drawer-close" onClick={onClose} aria-label="닫기">
           <X size={16} />
         </button>
 
         <div className="drawer-kicker">
-          <span>{regionMeta.name}</span>
+          {isPorco && <span className="porco-tag">N 포르코</span>}
+          <span>{regionMeta.shortName}</span>
           <span>·</span>
           <span>{restaurant.city}</span>
           <span>·</span>
@@ -122,157 +115,79 @@ export const RestaurantDetailDrawer: React.FC<RestaurantDetailDrawerProps> = ({
         <h2 className="drawer-title">{restaurant.name}</h2>
 
         <div className="drawer-meta-row">
-          {isPorco && (
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 4,
-                padding: '2px 8px',
-                borderRadius: 999,
-                background: '#03C75A',
-                color: '#fff',
-                fontWeight: 800,
-              }}
-            >
-              N 포르코
-            </span>
-          )}
-          <span
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 4,
-              padding: '2px 8px',
-              borderRadius: 999,
-              background: 'rgba(200, 75, 49, 0.35)',
-              color: '#FFD7B5',
-              fontWeight: 700,
-            }}
-          >
-            <Tv size={12} /> 방송 {restaurant.tvCount}회 소개
+          <span className="hero-tv">
+            <Tv size={12} /> 방송·유튜브 {restaurant.tvCount}회
           </span>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-            <Star size={13} fill="#E7B34B" color="#E7B34B" />
-            <strong>{restaurant.rating.toFixed(1)}</strong>
+          <span>
+            <Star size={12} fill="#E7B34B" color="#E7B34B" /> {restaurant.rating.toFixed(1)}
           </span>
           <span>{'₩'.repeat(restaurant.priceTier)}</span>
-          <span>{restaurant.priceRange}</span>
+          {note.visited && <span className="hero-visited">방문완료</span>}
         </div>
 
-        {note.visited && <div className="visited-stamp">방문완료</div>}
+        <div className="hero-actions">
+          <button
+            className={`hero-action ${note.visited ? 'on-visited' : ''}`}
+            onClick={toggleVisited}
+          >
+            <Check size={14} />
+            {note.visited ? '방문' : '방문'}
+          </button>
+          <button
+            className={`hero-action ${note.bookmarked ? 'on-bookmark' : ''}`}
+            onClick={toggleBookmarked}
+          >
+            <Bookmark size={13} fill={note.bookmarked ? 'currentColor' : 'none'} />
+            찜
+          </button>
+          <button className={`hero-action ${isPorco ? 'on-porco' : ''}`} onClick={togglePorco}>
+            N 포르코
+          </button>
+          <a className="hero-action naver" href={naverUrl} target="_blank" rel="noopener noreferrer">
+            네이버 지도 <ExternalLink size={11} />
+          </a>
+        </div>
       </div>
 
-      {/* Scrollable Body */}
       <div className="drawer-body">
-        {/* Broadcast & YouTube Appearances Card (Front & Center on Map Click) */}
-        <div className="broadcast-card">
-          <div className="broadcast-card-head">
-            <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-              <span className="broadcast-icon-badge">
-                <Tv size={14} />
-              </span>
-              <div>
-                <div style={{ fontSize: 11, color: 'var(--ink-subtle)', fontWeight: 600 }}>
-                  TV 방송 · 유튜브 소개 기록
-                </div>
-                <div className="broadcast-count-title">
-                  총 <strong>{restaurant.tvCount}회</strong> 미디어 소개
-                </div>
-              </div>
-            </div>
-            <span
-              className="tv-tier-pill"
-              style={{ color: tvTier.color, background: tvTier.bg }}
-            >
-              {tvTier.label}
-            </span>
-          </div>
-
-          <div className="broadcast-shows-section">
-            <div style={{ fontSize: 11.5, color: 'var(--ink-muted)', marginBottom: 7 }}>
-              소개된 유튜브 · TV 방송{' '}
-              {onFilterByShow && (
-                <span style={{ color: 'var(--ink-subtle)', fontSize: 10.5 }}>
-                  (클릭 시 해당 채널 맛집 모아보기)
-                </span>
-              )}
-            </div>
-            {restaurant.tvShows.length > 0 ? (
-              <div className="tv-show-list">
-                {restaurant.tvShows.map((show) => {
-                  const isYT = isYouTubeChannel(show);
-                  return (
-                    <button
-                      key={show}
-                      type="button"
-                      className={`tv-show-chip ${isYT ? 'is-youtube' : ''}`}
-                      onClick={() => onFilterByShow?.(show)}
-                      title={`'${show}' 소개 맛집만 지도에 표시`}
-                    >
-                      {isYT ? <Youtube size={12} /> : <Tv size={11} />}
-                      {show}
-                    </button>
-                  );
-                })}
-              </div>
-            ) : (
-              <div style={{ fontSize: 12, color: 'var(--ink-subtle)' }}>
-                등록된 방송·유튜브 상세 정보가 없습니다.
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Signature Menu */}
         <div className="signature-box">
-          <div className="signature-label">Signature Menu · 대표 메뉴</div>
+          <div className="signature-label">대표 메뉴</div>
           <div className="signature-value">{restaurant.signatureMenu}</div>
         </div>
 
-        {/* Editorial Story */}
-        <div>
-          <p className="story-section">{restaurant.story}</p>
-          {restaurant.tags.length > 0 && (
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 10 }}>
-              {restaurant.tags.map((tag) => (
-                <span
-                  key={tag}
-                  style={{
-                    fontSize: 11.5,
-                    padding: '3px 8px',
-                    borderRadius: 999,
-                    background: 'var(--bg-surface-alt)',
-                    color: 'var(--ink-muted)',
-                  }}
-                >
-                  #{tag}
-                </span>
-              ))}
+        {restaurant.tvShows.length > 0 && (
+          <div className="broadcast-card">
+            <div className="broadcast-card-head">
+              <span>
+                <Tv size={13} /> 소개된 방송·유튜브
+              </span>
+              <span className="broadcast-hint">탭하면 모아보기</span>
             </div>
-          )}
-        </div>
+            <div className="tv-show-list">
+              {restaurant.tvShows.map((show) => {
+                const isYT = isYouTubeChannel(show);
+                return (
+                  <button
+                    key={show}
+                    type="button"
+                    className={`tv-show-chip ${isYT ? 'is-youtube' : ''}`}
+                    onClick={() => onFilterByShow?.(show)}
+                  >
+                    {isYT ? <Youtube size={11} /> : <Tv size={10} />}
+                    {show}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
-        {/* Practical Details */}
         <div className="info-grid">
           <div className="info-row">
             <MapPin size={14} />
             <div style={{ flex: 1 }}>
               <strong>{restaurant.address}</strong>
-              <button
-                onClick={handleCopyAddress}
-                style={{
-                  marginLeft: 8,
-                  border: 'none',
-                  background: 'transparent',
-                  color: 'var(--accent)',
-                  fontSize: 11.5,
-                  fontWeight: 600,
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 3,
-                }}
-              >
+              <button className="copy-btn" onClick={handleCopyAddress}>
                 {copied ? <Check size={12} /> : <Copy size={12} />}
                 {copied ? '복사됨' : '주소복사'}
               </button>
@@ -281,82 +196,34 @@ export const RestaurantDetailDrawer: React.FC<RestaurantDetailDrawerProps> = ({
           <div className="info-row">
             <Clock size={14} />
             <span>
-              영업시간 <strong>{restaurant.hours}</strong> · 휴무 {restaurant.closedDays}
+              {restaurant.hours} · 휴무 {restaurant.closedDays}
             </span>
           </div>
         </div>
 
-        {/* External Map Links */}
-        <div className="external-links">
-          <a
-            href={`https://map.naver.com/p/search/${naverSearchQuery}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="ext-link-btn naver"
-          >
-            네이버지도 열기 <ExternalLink size={12} />
-          </a>
-          <a
-            href={`https://map.kakao.com/link/search/${kakaoSearchQuery}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="ext-link-btn kakao"
-          >
-            카카오맵 열기 <ExternalLink size={12} />
-          </a>
-        </div>
+        <p className="story-section">{restaurant.story}</p>
 
-        {/* Personal Tasting Notebook */}
+        {restaurant.tags.length > 0 && (
+          <div className="tag-row">
+            {restaurant.tags.map((tag) => (
+              <span key={tag} className="tag-chip">
+                #{tag}
+              </span>
+            ))}
+          </div>
+        )}
+
         <div className="notebook-card">
           <div className="notebook-header">
             <div className="notebook-title">
-              <Sparkles size={14} color="#C84B31" />
-              나만의 미식 기록장
+              <Sparkles size={13} color="#C84B31" /> 나만의 기록
             </div>
-            <span style={{ fontSize: 11, color: 'var(--ink-subtle)' }}>자동 저장</span>
+            <span className="autosave">자동 저장</span>
           </div>
 
-          <div className="notebook-actions">
-            <button
-              className={`btn ${note.visited ? 'btn-celadon' : ''}`}
-              onClick={toggleVisited}
-            >
-              <Check size={14} />
-              {note.visited ? '방문 도장 완료' : '방문 도장 찍기'}
-            </button>
-            <button
-              className={`btn ${note.bookmarked ? 'btn-primary' : ''}`}
-              onClick={toggleBookmarked}
-            >
-              <Bookmark size={14} fill={note.bookmarked ? 'currentColor' : 'none'} />
-              {note.bookmarked ? '가고 싶은 곳 저장됨' : '가고 싶은 곳 찜'}
-            </button>
-            <button
-              className="btn"
-              style={
-                isPorco
-                  ? { background: '#03C75A', borderColor: '#03C75A', color: '#fff', fontWeight: 700 }
-                  : { borderColor: '#03C75A', color: '#028A3D', fontWeight: 700 }
-              }
-              onClick={togglePorco}
-            >
-              N {isPorco ? '포르코 저장됨' : '포르코 라벨'}
-            </button>
-          </div>
-
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 10,
-              flexWrap: 'wrap',
-            }}
-          >
+          <div className="notebook-meta">
             <div>
-              <div style={{ fontSize: 11, color: 'var(--ink-subtle)', marginBottom: 3 }}>
-                내 별점
-              </div>
+              <div className="meta-label">내 별점</div>
               <div className="star-row">
                 {[1, 2, 3, 4, 5].map((star) => (
                   <button
@@ -365,80 +232,50 @@ export const RestaurantDetailDrawer: React.FC<RestaurantDetailDrawerProps> = ({
                     onClick={() =>
                       onUpdateNote(restaurant.id, {
                         ...note,
+                        visitDate: note.visitDate,
                         personalRating: note.personalRating === star ? 0 : star,
                       })
                     }
                     aria-label={`${star}점`}
                   >
                     <Star
-                      size={18}
+                      size={17}
                       fill={note.personalRating >= star ? 'currentColor' : 'none'}
                     />
                   </button>
                 ))}
               </div>
             </div>
-
             <div>
-              <div
-                style={{
-                  fontSize: 11,
-                  color: 'var(--ink-subtle)',
-                  marginBottom: 3,
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 4,
-                }}
-              >
-                <Calendar size={11} /> 방문일
+              <div className="meta-label">
+                <Calendar size={10} /> 방문일
               </div>
               <input
                 type="date"
+                className="date-input"
                 value={note.visitDate || ''}
-                onChange={(e) =>
-                  onUpdateNote(restaurant.id, { ...note, visitDate: e.target.value })
-                }
-                style={{
-                  padding: '4px 8px',
-                  fontSize: 12,
-                  borderRadius: 6,
-                  border: '1px solid var(--border)',
-                  background: 'var(--bg-surface)',
-                }}
+                onChange={(e) => onUpdateNote(restaurant.id, { ...note, visitDate: e.target.value })}
               />
             </div>
           </div>
 
-          <div>
-            <div style={{ fontSize: 11, color: 'var(--ink-subtle)', marginBottom: 4 }}>
-              시식 메모 · 웨이팅 팁 · 추천 조합
-            </div>
-            <textarea
-              className="memo-textarea"
-              placeholder="예: 평일 11시 반 전에 가면 웨이팅 없이 입장 가능. 육전 꼭 추가할 것!"
-              value={note.memo}
-              onChange={(e) =>
-                onUpdateNote(restaurant.id, { ...note, memo: e.target.value })
-              }
-            />
-          </div>
+          <textarea
+            className="memo-textarea"
+            placeholder="예: 평일 11시 반 전에 가면 웨이팅 없음. 육전 추가!"
+            value={note.memo}
+            onChange={(e) => onUpdateNote(restaurant.id, { ...note, memo: e.target.value })}
+          />
         </div>
 
-        {/* Custom Restaurant Management */}
         {restaurant.isCustom && (
-          <div style={{ display: 'flex', gap: 8, paddingTop: 4 }}>
-            <button
-              className="btn"
-              style={{ flex: 1 }}
-              onClick={() => onEditCustom?.(restaurant)}
-            >
-              <Pencil size={13} /> 내 맛집 수정
+          <div className="custom-row">
+            <button className="btn" style={{ flex: 1 }} onClick={() => onEditCustom?.(restaurant)}>
+              <Pencil size={13} /> 수정
             </button>
             <button
-              className="btn"
-              style={{ color: '#A63429', borderColor: 'rgba(166, 52, 41, 0.3)' }}
+              className="btn danger"
               onClick={() => {
-                if (window.confirm(`'${restaurant.name}'을(를) 아틀라스에서 삭제할까요?`)) {
+                if (window.confirm(`'${restaurant.name}'을(를) 삭제할까요?`)) {
                   onDeleteCustom?.(restaurant.id);
                 }
               }}

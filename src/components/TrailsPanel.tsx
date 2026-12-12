@@ -1,6 +1,6 @@
 import React from 'react';
 import { Check, Compass, Route, X } from 'lucide-react';
-import { CULINARY_TRAILS } from '../data/restaurants';
+import { CULINARY_TRAILS } from '../data/trails';
 import { CulinaryTrail, Restaurant, UserNote } from '../types';
 
 interface TrailsPanelProps {

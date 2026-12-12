@@ -1,16 +1,14 @@
 import React, { useState } from 'react';
 import { MapPin, X } from 'lucide-react';
+import { REGION_LIST, REGIONS, findNearestRegion } from '../data/koreaMap';
 import {
   KOREA_PROVINCE_SHAPES,
   MAP_HEIGHT,
   MAP_WIDTH,
-  REGION_LIST,
-  REGIONS,
-  findNearestRegion,
   project,
   unproject,
-} from '../data/koreaMap';
-import { FOOD_CATEGORIES } from '../data/restaurants';
+} from '../data/koreaShapes';
+import { FOOD_CATEGORIES } from '../data/catalog';
 import { FoodCategory, PriceTier, RegionCode, Restaurant } from '../types';
 
 interface AddRestaurantModalProps {

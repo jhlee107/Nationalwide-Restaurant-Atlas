@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Check, Clipboard, MapPin, Plus, Sparkles, Tag, Trash2, Upload, X } from 'lucide-react';
 import { REGION_LIST, REGIONS } from '../data/koreaMap';
-import { FOOD_CATEGORIES } from '../data/restaurants';
+import { FOOD_CATEGORIES } from '../data/catalog';
 import { FoodCategory, RegionCode, Restaurant, UserNote } from '../types';
 
 export const PORCO_LABEL = '포르코';
