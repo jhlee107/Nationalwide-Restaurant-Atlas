@@ -129,6 +129,30 @@ console.log(
   `4) 전체: 같은 좌표에 겹친 그룹 ${dupGroups}개 · 좌표 범위 이탈 ${outOfBounds}곳 · 고유 좌표 ${groups.size}/${restaurants.length}`
 );
 
+// 5) 기존 2,878곳 주소 기준 지오코딩(data/geocode-results.json) 반영 확인
+const GEOCODE = path.join(ROOT, 'data/geocode-results.json');
+if (fs.existsSync(GEOCODE)) {
+  const geo = JSON.parse(fs.readFileSync(GEOCODE, 'utf8')).records;
+  const applied = Object.entries(geo).filter(([, r]) => r.status === 'applied');
+  let matched = 0;
+  const drift = [];
+  for (const [id, r] of applied) {
+    const shown = byId.get(id);
+    if (!shown) {
+      fail.push(`지오코딩 반영 대상이 화면 데이터에 없음: ${r.name} (${id})`);
+      continue;
+    }
+    const d = haversine({ lat: r.lat, lng: r.lng }, shown.coordinates);
+    if (d <= 1) matched += 1;
+    else drift.push(`${r.name} ${Math.round(d)}m`);
+  }
+  if (drift.length) fail.push(`주소 지오코딩 좌표가 화면에 반영되지 않음 ${drift.length}곳: ${drift.slice(0, 5).join(', ')}`);
+  const holds = Object.values(geo).filter((r) => r.status !== 'applied').length;
+  console.log(
+    `5) 주소 기준 지오코딩 반영: ${matched}/${applied.length} 일치 · 미반영(보류·실패) ${holds}곳`
+  );
+}
+
 if (VERBOSE) {
   for (const w of worst) {
     console.log(`   - ${w.name} ${w.d}m 화면(${w.rendered.lat}, ${w.rendered.lng}) 네이버(${w.naver.lat}, ${w.naver.lng})`);

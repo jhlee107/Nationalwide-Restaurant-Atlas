@@ -11,3 +11,4 @@ dist/
 node_modules/
 dist/
 tsconfig.tsbuildinfo
+data/geocode-cache.json

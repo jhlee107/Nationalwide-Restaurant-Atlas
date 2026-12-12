@@ -9,6 +9,8 @@
     "preview": "vite preview",
     "sync:naver": "node scripts/sync-naver-bookmarks.mjs",
     "check:coords": "node scripts/check-map-alignment.mjs",
+    "geocode": "node scripts/geocode-atlas.mjs",
+    "apply:geocode": "node scripts/apply-geocode.mjs",
     "fetch:naver": "node scripts/fetch-naver-share.mjs",
     "update:naver": "node scripts/fetch-naver-share.mjs && node scripts/sync-naver-bookmarks.mjs"
   },

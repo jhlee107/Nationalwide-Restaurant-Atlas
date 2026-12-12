@@ -1,0 +1,638 @@
+{
+ "generatedAt": "2026-12-12",
+ "source": "카카오/다음 지도 로컬검색 API (주소·장소 좌표)",
+ "total": 2878,
+ "naverStarredExcluded": 10,
+ "geocoded": 2868,
+ "applied": 2780,
+ "unchangedNotApplied": 88,
+ "movedMeters": {
+  "median": 495.5,
+  "p25": 216,
+  "p75": 1141,
+  "p90": 2694,
+  "p99": 7497,
+  "max": 11709,
+  "buckets": {
+   "0-10m": 62,
+   "10-50m": 87,
+   "50-100m": 138,
+   "100-300m": 661,
+   "300-500m": 448,
+   "500-1km": 598,
+   "1-3km": 551,
+   "3-10km": 230,
+   "10km+": 5
+  }
+ },
+ "methods": {
+  "road-exact": 2193,
+  "name-sgg": 149,
+  "road-near": 92,
+  "retry-name": 40,
+  "addr-building": 141,
+  "addr-name": 165
+ },
+ "notApplied": [
+  {
+   "id": "chungbuk-cheongju-samgyeop",
+   "name": "청주 서문시장 삼겹살거리",
+   "address": "충청북도 청주시 상당구 사직대로361번길 일대",
+   "reason": "no-match"
+  },
+  {
+   "id": "chungnam-taean-gegukji",
+   "name": "시골밥상 게국지",
+   "address": "충청남도 태안군 안면읍 안면대로 2714",
+   "reason": "no-match"
+  },
+  {
+   "id": "daegu-yuchang",
+   "name": "유창반점",
+   "address": "대구광역시 남구 명덕로54길 26",
+   "reason": "no-match"
+  },
+  {
+   "id": "busan-haeundae-amso",
+   "name": "해운대 소문난 암소갈비집",
+   "address": "부산광역시 해운대구 중동2로10번길 32-10",
+   "reason": "no-match"
+  },
+  {
+   "id": "busan-gijang-yeonhwa",
+   "name": "기장 연화리 해녀촌",
+   "address": "부산광역시 기장군 기장읍 연화1길 일대",
+   "reason": "no-match"
+  },
+  {
+   "id": "incheon-inha-samchi",
+   "name": "인하의집",
+   "address": "인천광역시 중구 우현로90번길 10",
+   "reason": "no-match"
+  },
+  {
+   "id": "chungnam-asan-mokhwa",
+   "name": "목화반점",
+   "address": "충청남도 아산시 온천대로1521번길 5",
+   "reason": "no-match"
+  },
+  {
+   "id": "sejong-shinheung-padak",
+   "name": "신흥파닭 본점",
+   "address": "세종특별자치시 조치원읍 새내10길 3",
+   "reason": "no-match"
+  },
+  {
+   "id": "gwangju-daegwang",
+   "name": "대광식당",
+   "address": "광주광역시 남구 천변좌로338번길 12",
+   "reason": "no-match"
+  },
+  {
+   "id": "gyeongbuk-yeongdeok-crab",
+   "name": "영덕 강구항 대게거리",
+   "address": "경상북도 영덕군 강구면 영덕대게로 일대",
+   "reason": "no-match"
+  },
+  {
+   "id": "seoul-b3-11",
+   "name": "마장동 간판없는 갈비탕",
+   "address": "서울특별시 성동구 청계천로10가길 10-7",
+   "reason": "no-match"
+  },
+  {
+   "id": "busan-b1-7",
+   "name": "한월식당",
+   "address": "부산광역시 중구 남포동6가 9-2",
+   "reason": "no-match"
+  },
+  {
+   "id": "busan-b1-46",
+   "name": "태종대돌미역",
+   "address": "부산광역시 영도구 태종로 789",
+   "reason": "no-match"
+  },
+  {
+   "id": "busan-b2-9",
+   "name": "조씨네뼈다귀해장국",
+   "address": "부산광역시 동래구 안락로 129-5",
+   "reason": "no-match"
+  },
+  {
+   "id": "busan-b2-12",
+   "name": "백객도",
+   "address": "부산광역시 동래구 낙민로20번길 2",
+   "reason": "no-match"
+  },
+  {
+   "id": "busan-b2-31",
+   "name": "박용채의대박터진돈까스",
+   "address": "부산광역시 북구 의성로 109-1",
+   "reason": "no-match"
+  },
+  {
+   "id": "busan-b2-51",
+   "name": "대광양곱창",
+   "address": "부산광역시 사하구 사리로 56",
+   "reason": "no-match"
+  },
+  {
+   "id": "busan-b2-60",
+   "name": "종로족발",
+   "address": "부산광역시 사하구 낙동남로1423번길 109",
+   "reason": "no-match"
+  },
+  {
+   "id": "busan-b3-20",
+   "name": "시소",
+   "address": "부산광역시 강서구 신호산단4로64번길 8",
+   "reason": "no-match"
+  },
+  {
+   "id": "busan-b3-27",
+   "name": "수공미식",
+   "address": "부산광역시 연제구 연동로14번길 3",
+   "reason": "no-match"
+  },
+  {
+   "id": "busan-b3-43",
+   "name": "만우장",
+   "address": "부산광역시 수영구 수영로594번길 28-2",
+   "reason": "no-match"
+  },
+  {
+   "id": "incheon-b1-57",
+   "name": "인천집",
+   "address": "인천광역시 남동구 문화로89번길 8-6",
+   "reason": "no-match"
+  },
+  {
+   "id": "incheon-b2-30",
+   "name": "물고기자리횟집",
+   "address": "인천광역시 서구 가정로 391",
+   "reason": "no-match"
+  },
+  {
+   "id": "incheon-b2-62",
+   "name": "뻘짬뽕",
+   "address": "인천광역시 옹진군 덕적면 덕적북로 36",
+   "reason": "no-match"
+  },
+  {
+   "id": "incheon-b2-64",
+   "name": "신일민박식당",
+   "address": "인천광역시 옹진군 연평면 연평리 402",
+   "reason": "no-match"
+  },
+  {
+   "id": "gg-b2-43",
+   "name": "호계분식",
+   "address": "경기도 안양시 동안구 경수대로573번길 42",
+   "reason": "no-match"
+  },
+  {
+   "id": "gg-b3-18",
+   "name": "박승광해물손칼국수 본점",
+   "address": "경기도 김포시 하성면 월하로 977",
+   "reason": "no-match"
+  },
+  {
+   "id": "gg-b3-22",
+   "name": "한성치킨",
+   "address": "경기도 김포시 대곶면 대곶북로 369",
+   "reason": "no-match"
+  },
+  {
+   "id": "gg-b3-48",
+   "name": "본가손만두",
+   "address": "경기도 광주시 남한산성면 남한산성로 803",
+   "reason": "no-match"
+  },
+  {
+   "id": "gg-b4-7",
+   "name": "김영근 클로렐라베이커리",
+   "address": "경기도 광명시 광명로924번길 20",
+   "reason": "no-match"
+  },
+  {
+   "id": "gg-b4-16",
+   "name": "소잡는해녀 산본점",
+   "address": "경기도 군포시 산본로 371 크라제빌딩",
+   "reason": "no-match"
+  },
+  {
+   "id": "gg-b4-28",
+   "name": "부엉이순두부",
+   "address": "경기도 양주시 은현면 화합로 1081",
+   "reason": "no-match"
+  },
+  {
+   "id": "gg-b5-9",
+   "name": "서일농원 솔리",
+   "address": "경기도 안성시 일죽면 닥실길 60",
+   "reason": "no-match"
+  },
+  {
+   "id": "gg-b5-32",
+   "name": "셰프에국수집",
+   "address": "경기도 의왕시 능안길 18",
+   "reason": "no-match"
+  },
+  {
+   "id": "gg-b6-26",
+   "name": "메밀장터 선바위본점",
+   "address": "경기도 과천시 뒷골로 5-7",
+   "reason": "no-match"
+  },
+  {
+   "id": "gg-b6-33",
+   "name": "옛날에",
+   "address": "경기도 과천시 안샛길 46-2",
+   "reason": "no-match"
+  },
+  {
+   "id": "gg-b6-52",
+   "name": "세라비 한옥카페",
+   "address": "경기도 연천군 군남면 군중로 132",
+   "reason": "no-match"
+  },
+  {
+   "id": "gg-b6-71",
+   "name": "원두막닭한마리",
+   "address": "경기도 고양시 덕양구 행신로 279-39",
+   "reason": "no-match"
+  },
+  {
+   "id": "daegu-b1-57",
+   "name": "진주식당",
+   "address": "대구광역시 북구 칠성시장로 35-1",
+   "reason": "no-match"
+  },
+  {
+   "id": "daejeon-25",
+   "name": "뽀뽀분식",
+   "address": "대전광역시 중구 계룡로881번길 34",
+   "reason": "no-match"
+  },
+  {
+   "id": "daejeon-41",
+   "name": "부산식당",
+   "address": "대전광역시 유성구 유성대로730번길 34",
+   "reason": "no-match"
+  },
+  {
+   "id": "daejeon-48",
+   "name": "심스 스모크하우스",
+   "address": "대전광역시 유성구 엑스포로539번길 26-11",
+   "reason": "no-match"
+  },
+  {
+   "id": "daejeon-59",
+   "name": "부뜰생고기한돈무한리필",
+   "address": "대전광역시 대덕구 우암로 135",
+   "reason": "no-match"
+  },
+  {
+   "id": "gwangju-16",
+   "name": "창신식당",
+   "address": "광주광역시 서구 금화로492번길 18-1",
+   "reason": "no-match"
+  },
+  {
+   "id": "gwangju-34",
+   "name": "조선옥",
+   "address": "광주광역시 남구 봉선로 39",
+   "reason": "no-match"
+  },
+  {
+   "id": "ulsan-20",
+   "name": "충무동비빔칼국수",
+   "address": "울산광역시 남구 대학로43번길 20",
+   "reason": "no-match"
+  },
+  {
+   "id": "ulsan-43",
+   "name": "뱃고동소리",
+   "address": "울산광역시 북구 신천동 334-1",
+   "reason": "no-match"
+  },
+  {
+   "id": "ulsan-60",
+   "name": "형제장어",
+   "address": "울산광역시 울주군 상북면 등억알프스제로 209",
+   "reason": "no-match"
+  },
+  {
+   "id": "jeju-21",
+   "name": "희신이네",
+   "address": "제주특별자치도 서귀포시 서홍로 175",
+   "reason": "no-match"
+  },
+  {
+   "id": "gw-b1-14",
+   "name": "장군본가 원주본점",
+   "address": "강원특별자치도 원주시 지정면 조엄로 565",
+   "reason": "no-match"
+  },
+  {
+   "id": "gw-b1-16",
+   "name": "산골손두부해물칼국수",
+   "address": "강원특별자치도 원주시 우산초교길 75",
+   "reason": "no-match"
+  },
+  {
+   "id": "gw-b2-44",
+   "name": "강언덕숲속이야기",
+   "address": "강원특별자치도 영월군 남면 광천길 425-18",
+   "reason": "no-match"
+  },
+  {
+   "id": "gw-b3-13",
+   "name": "낙타민박",
+   "address": "강원특별자치도 화천군 화천읍 비수구미길 944",
+   "reason": "no-match"
+  },
+  {
+   "id": "gw-b3-21",
+   "name": "화천삼나물밥상",
+   "address": "강원특별자치도 화천군 화천읍 하리 66-65",
+   "reason": "no-match"
+  },
+  {
+   "id": "gw-b3-44",
+   "name": "산마을",
+   "address": "강원특별자치도 인제군 인제읍 한다리길 160-5",
+   "reason": "no-match"
+  },
+  {
+   "id": "cb-b1-11",
+   "name": "경남옥",
+   "address": "충청북도 청주시 상당구 문의면 문의시내1길 7-2",
+   "reason": "no-match"
+  },
+  {
+   "id": "cb-b1-65",
+   "name": "선미식당",
+   "address": "충청북도 영동군 학산면 서산로 39-1",
+   "reason": "no-match"
+  },
+  {
+   "id": "cb-b2-2",
+   "name": "청벽나루",
+   "address": "충청북도 증평군 증평읍 초중7길 44",
+   "reason": "no-match"
+  },
+  {
+   "id": "cb-b2-20",
+   "name": "청룡대반점",
+   "address": "충청북도 진천군 초평면 초동로 10-3",
+   "reason": "no-match"
+  },
+  {
+   "id": "cn-b2-7",
+   "name": "대영모찌",
+   "address": "충청남도 논산시 대교동 81-1",
+   "reason": "no-match"
+  },
+  {
+   "id": "cn-b3-12",
+   "name": "동생춘",
+   "address": "충청남도 서천군 판교면 종판로 893",
+   "reason": "no-match"
+  },
+  {
+   "id": "cn-b3-50",
+   "name": "산장가든",
+   "address": "충청남도 태안군 태안읍 상도로 49-57",
+   "reason": "no-match"
+  },
+  {
+   "id": "jb-b1-30",
+   "name": "야래향",
+   "address": "전북특별자치도 익산시 중앙로 12-249",
+   "reason": "no-match"
+  },
+  {
+   "id": "jb-b1-31",
+   "name": "신생반점",
+   "address": "전북특별자치도 익산시 중앙로 5-1",
+   "reason": "no-match"
+  },
+  {
+   "id": "jb-b1-33",
+   "name": "우리분식",
+   "address": "전북특별자치도 익산시 익산대로70길 91",
+   "reason": "no-match"
+  },
+  {
+   "id": "jb-b1-41",
+   "name": "이레식당",
+   "address": "전북특별자치도 정읍시 태평5길 33-11",
+   "reason": "no-match"
+  },
+  {
+   "id": "jb-b2-8",
+   "name": "연꽃두부",
+   "address": "전북특별자치도 진안군 진안읍 전진로 3071-21",
+   "reason": "no-match"
+  },
+  {
+   "id": "jb-b2-26",
+   "name": "용광가든",
+   "address": "전북특별자치도 장수군 천천면 진장로 1526-11",
+   "reason": "no-match"
+  },
+  {
+   "id": "jb-b2-31",
+   "name": "토옥동송어횟집",
+   "address": "전북특별자치도 장수군 계북면 토옥동로 311",
+   "reason": "no-match"
+  },
+  {
+   "id": "jb-b2-58",
+   "name": "장구목가든",
+   "address": "전북특별자치도 순창군 동계면 장군목길 706-4",
+   "reason": "no-match"
+  },
+  {
+   "id": "jn-b2-15",
+   "name": "석곡식당",
+   "address": "전라남도 곡성군 석곡면 석곡로 60",
+   "reason": "no-match"
+  },
+  {
+   "id": "jn-b4-29",
+   "name": "장도식당슈퍼",
+   "address": "전라남도 완도군 완도읍 청해진로1369번길 38-3",
+   "reason": "no-match"
+  },
+  {
+   "id": "gb-b2-19",
+   "name": "할매손두부",
+   "address": "경상북도 상주시 함창읍 함창중앙로 100-6",
+   "reason": "no-match"
+  },
+  {
+   "id": "gb-b2-24",
+   "name": "중화요리비룡",
+   "address": "경상북도 상주시 함창읍 구향로 113",
+   "reason": "no-match"
+  },
+  {
+   "id": "gb-b2-36",
+   "name": "용궁석쇠구이",
+   "address": "경상북도 문경시 매봉1길 70",
+   "reason": "no-match"
+  },
+  {
+   "id": "gb3-cheongsong-12",
+   "name": "소나무식당",
+   "address": "경상북도 청송군 청송읍 중앙로 581",
+   "reason": "no-match"
+  },
+  {
+   "id": "gb3-yeongdeok-09",
+   "name": "시장밥집",
+   "address": "경상북도 영덕군 영덕읍 남석길 23-10",
+   "reason": "no-match"
+  },
+  {
+   "id": "gb3-cheongdo-02",
+   "name": "청도가마솥국밥",
+   "address": "경상북도 청도군 청도읍 청화로 235",
+   "reason": "no-match"
+  },
+  {
+   "id": "gb3-goryeong-07",
+   "name": "황금터숯불촌",
+   "address": "경상북도 고령군 대가야읍 쾌빈리 351-6",
+   "reason": "no-match"
+  },
+  {
+   "id": "gb4-bonghwa-05",
+   "name": "청봉숯불구이",
+   "address": "경상북도 봉화군 봉성면 미륵골길 3",
+   "reason": "no-match"
+  },
+  {
+   "id": "gn1-gimhae-08",
+   "name": "소문난횟집",
+   "address": "경상남도 김해시 호계로463번길 17-2",
+   "reason": "no-match"
+  },
+  {
+   "id": "gn1-miryang-03",
+   "name": "초가집가든",
+   "address": "경상남도 밀양시 단장면 표충로 472",
+   "reason": "no-match"
+  },
+  {
+   "id": "gn2-yangsan-04",
+   "name": "진리식당",
+   "address": "경상남도 양산시 물금읍 화산길 10-1",
+   "reason": "no-match"
+  },
+  {
+   "id": "gn2-yangsan-06",
+   "name": "청호재",
+   "address": "경상남도 양산시 상북면 수서로 567-211",
+   "reason": "no-match"
+  },
+  {
+   "id": "gn2-yangsan-09",
+   "name": "명품백송국수",
+   "address": "경상남도 양산시 동면 호포3길 10",
+   "reason": "no-match"
+  },
+  {
+   "id": "gn3-sancheong-02",
+   "name": "지리황식당",
+   "address": "경상남도 산청군 금서면 구형왕릉로 52-9",
+   "reason": "no-match"
+  },
+  {
+   "id": "gn3-geochang-01",
+   "name": "마리반점",
+   "address": "경상남도 거창군 마리면 거창대로 787",
+   "reason": "no-match"
+  },
+  {
+   "id": "gn3-geochang-11",
+   "name": "채원식당",
+   "address": "경상남도 거창군 거창읍 강변로 171-1",
+   "reason": "no-match"
+  }
+ ],
+ "biggestMoves": [
+  {
+   "id": "gb3-yeongyang-03",
+   "name": "음식디미방",
+   "address": "경상북도 영양군 석보면 두들마을길 66",
+   "matchedAddress": "경북 영양군 석보면 두들마을길 66",
+   "movedMeters": 11709
+  },
+  {
+   "id": "cn-b1-20",
+   "name": "계룡산묵사랑",
+   "address": "충청남도 공주시 반포면 전진배길 389",
+   "matchedAddress": "충남 공주시 전진배길 389",
+   "movedMeters": 10983
+  },
+  {
+   "id": "sejong-6",
+   "name": "콩대박",
+   "address": "세종특별자치시 금남면 대박길 9",
+   "matchedAddress": "세종특별자치시 금남면 대박길 9",
+   "movedMeters": 10233
+  },
+  {
+   "id": "jb-b2-17",
+   "name": "무주뚝배기",
+   "address": "전북특별자치도 무주군 설천면 관동길 7",
+   "matchedAddress": "전북특별자치도 무주군 설천면 관동길 7",
+   "movedMeters": 10160
+  },
+  {
+   "id": "gb3-cheongdo-12",
+   "name": "덕산방직",
+   "address": "경상북도 청도군 매전면 덕산1길 6-12",
+   "matchedAddress": "경북 청도군 매전면 덕산1길 6-12",
+   "movedMeters": 10066
+  },
+  {
+   "id": "cn-b1-58",
+   "name": "쉼터식당",
+   "address": "충청남도 서산시 부석면 천수만로 658-39",
+   "matchedAddress": "충남 서산시 부석면 천수만로 658-39",
+   "movedMeters": 9264
+  },
+  {
+   "id": "gg-b5-54",
+   "name": "꼬예뜰",
+   "address": "경기도 양평군 단월면 고북길 215-46",
+   "matchedAddress": "경기 양평군 단월면 고북길 215-46",
+   "movedMeters": 9064
+  },
+  {
+   "id": "jn-b1-26",
+   "name": "대숲골농원",
+   "address": "전라남도 순천시 학동길 54",
+   "matchedAddress": "전남광주통합특별시 순천시 학동길 54",
+   "movedMeters": 8972
+  },
+  {
+   "id": "jn-b3-35",
+   "name": "신창손순대국밥",
+   "address": "전라남도 해남군 산이면 관광레저로 1673",
+   "matchedAddress": "전남광주통합특별시 해남군 산이면 관광레저로 1673",
+   "movedMeters": 8881
+  },
+  {
+   "id": "gw-b3-5",
+   "name": "성환식당",
+   "address": "강원특별자치도 철원군 갈말읍 내대리 806-2",
+   "matchedAddress": "강원특별자치도 철원군 갈말읍 두루미로 423",
+   "movedMeters": 8854
+  }
+ ]
+}
