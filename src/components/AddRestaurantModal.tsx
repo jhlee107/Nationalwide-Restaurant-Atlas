@@ -711,7 +711,7 @@ export const AddRestaurantModal: React.FC<AddRestaurantModalProps> = ({
                   }}
                 >
                   <span>
-                    ① <b>네이버 지도에서 검색</b>으로 가게를 찾고
+                    ① <b>네이버 지도에서 검색</b>을 눌러 가게를 찾고
                   </span>
                   <span>
                     ② <b>··· → 공유 → 텍스트 복사</b> 후 아래에 <b>붙여넣으면 바로 등록</b>됩니다.
@@ -751,9 +751,7 @@ export const AddRestaurantModal: React.FC<AddRestaurantModalProps> = ({
                       e.preventDefault();
                       void ingestPaste(pasted);
                     }}
-                    placeholder={
-                      '네이버 지도 공유 문구를 그대로 붙여넣으세요.\n예) [네이버지도] 평래옥 서울 중구 마른내로 21-1 https://naver.me/...'
-                    }
+                    placeholder={'네이버 지도 공유 문구를 그대로 붙여넣으세요'}
                     style={{ fontSize: 12.5, lineHeight: 1.5, paddingRight: 30, minHeight: 76 }}
                   />
                   {pasteBusy && (
