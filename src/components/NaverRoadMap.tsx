@@ -400,7 +400,6 @@ export const NaverRoadMap: React.FC<NaverRoadMapProps> = ({
     const MOVE_TOLERANCE_PX = 9;
     let pressTimer: number | null = null;
     let pressStart: { x: number; y: number } | null = null;
-    let pressFired = false;
 
     const cancelPress = () => {
       if (pressTimer !== null) {
@@ -412,7 +411,6 @@ export const NaverRoadMap: React.FC<NaverRoadMapProps> = ({
 
     const onTouchStart = (event: TouchEvent) => {
       cancelPress();
-      pressFired = false;
       if (event.touches.length !== 1) return; // 핀치 확대/축소는 길게 누르기가 아니다
       if (hitsMapUi(event.target)) return; // 마커·클러스터·컨트롤 클릭과 겹치지 않게
       const touch = event.touches[0];
@@ -421,7 +419,6 @@ export const NaverRoadMap: React.FC<NaverRoadMapProps> = ({
       const point = L.point(pressStart.x, pressStart.y);
       pressTimer = window.setTimeout(() => {
         pressTimer = null;
-        pressFired = true;
         // 손가락을 계속 붙이고 있어도 지도가 끌리지 않게 잠시 이동을 막는다.
         map.dragging.disable();
         const latlng = map.containerPointToLatLng(point);
@@ -447,8 +444,7 @@ export const NaverRoadMap: React.FC<NaverRoadMapProps> = ({
 
     const onTouchEnd = () => {
       cancelPress();
-      if (!pressFired) return;
-      pressFired = false;
+      // 길게 누르기로 잠근 지도 이동을 반드시 풀어 둔다(잠긴 채 남으면 지도가 안 움직인다).
       window.setTimeout(() => {
         if (mapRef.current) mapRef.current.dragging.enable();
       }, 280);
