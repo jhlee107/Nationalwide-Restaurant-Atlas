@@ -19,6 +19,8 @@ interface NaverRoadMapProps {
   onSelectRestaurant: (restaurant: Restaurant) => void;
   onSelectRegion?: (region: RegionCode) => void;
   onSelectDistrict?: (district: string) => void;
+  /** 지도 빈 곳을 우클릭(PC) / 길게 누르기(모바일)하면 그 좌표를 알려 준다. */
+  onPickLocation?: (lat: number, lng: number) => void;
 }
 
 type BaseLayer = 'road' | 'satellite';
@@ -134,6 +136,7 @@ export const NaverRoadMap: React.FC<NaverRoadMapProps> = ({
   onSelectRestaurant,
   onSelectRegion,
   onSelectDistrict,
+  onPickLocation,
 }) => {
   const [baseLayer, setBaseLayer] = useState<BaseLayer>('road');
   const [tileFallback, setTileFallback] = useState(false);
@@ -164,6 +167,11 @@ export const NaverRoadMap: React.FC<NaverRoadMapProps> = ({
     activeTrail,
     onSelectRestaurant,
   };
+
+  // 지도 선택 콜백은 맵 이벤트 핸들러가 한 번만 등록되도록 ref로 최신값을 본다.
+  const pickLocationRef = useRef(onPickLocation);
+  pickLocationRef.current = onPickLocation;
+  const lastPickAtRef = useRef(0);
 
   const isNarrow = () =>
     typeof window !== 'undefined' && window.matchMedia('(max-width: 700px)').matches;
@@ -359,6 +367,98 @@ export const NaverRoadMap: React.FC<NaverRoadMapProps> = ({
     map.on('moveend', scheduleRender);
     map.on('zoomend', scheduleRender);
 
+    // --- Pick a spot on the map (right-click / long-press) ------------------
+    // 한 번의 길게 누르기가 contextmenu와 터치 타이머 양쪽에서 올 수 있어 700ms 안쪽 중복은 버린다.
+    const emitPick = (lat: number, lng: number) => {
+      const cb = pickLocationRef.current;
+      if (!cb) return;
+      const now = Date.now();
+      if (now - lastPickAtRef.current < 700) return;
+      lastPickAtRef.current = now;
+      cb(lat, lng);
+    };
+
+    // 마커·클러스터·지도 컨트롤 위에서 누른 것은 '지도 빈 곳'이 아니다.
+    const hitsMapUi = (target: EventTarget | null) =>
+      Boolean(
+        (target as HTMLElement | null)?.closest?.(
+          '.leaflet-marker-icon, .atlas-pin, .map-cluster, .leaflet-control, .map-layer-control, .map-layer-menu'
+        )
+      );
+
+    const onContextMenu = (event: L.LeafletMouseEvent) => {
+      const original = event.originalEvent as MouseEvent | undefined;
+      original?.preventDefault?.();
+      if (hitsMapUi(original?.target ?? null)) return;
+      emitPick(event.latlng.lat, event.latlng.lng);
+    };
+    map.on('contextmenu', onContextMenu);
+
+    // iOS Safari 등은 길게 눌러도 contextmenu가 오지 않으므로 터치 타이머로 직접 받는다.
+    const container = map.getContainer();
+    const LONG_PRESS_MS = 520;
+    const MOVE_TOLERANCE_PX = 9;
+    let pressTimer: number | null = null;
+    let pressStart: { x: number; y: number } | null = null;
+    let pressFired = false;
+
+    const cancelPress = () => {
+      if (pressTimer !== null) {
+        window.clearTimeout(pressTimer);
+        pressTimer = null;
+      }
+      pressStart = null;
+    };
+
+    const onTouchStart = (event: TouchEvent) => {
+      cancelPress();
+      pressFired = false;
+      if (event.touches.length !== 1) return; // 핀치 확대/축소는 길게 누르기가 아니다
+      if (hitsMapUi(event.target)) return; // 마커·클러스터·컨트롤 클릭과 겹치지 않게
+      const touch = event.touches[0];
+      const rect = container.getBoundingClientRect();
+      pressStart = { x: touch.clientX - rect.left, y: touch.clientY - rect.top };
+      const point = L.point(pressStart.x, pressStart.y);
+      pressTimer = window.setTimeout(() => {
+        pressTimer = null;
+        pressFired = true;
+        // 손가락을 계속 붙이고 있어도 지도가 끌리지 않게 잠시 이동을 막는다.
+        map.dragging.disable();
+        const latlng = map.containerPointToLatLng(point);
+        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+          navigator.vibrate(12);
+        }
+        emitPick(latlng.lat, latlng.lng);
+      }, LONG_PRESS_MS);
+    };
+
+    const onTouchMove = (event: TouchEvent) => {
+      if (!pressStart || pressTimer === null) return;
+      const touch = event.touches[0];
+      if (!touch) {
+        cancelPress();
+        return;
+      }
+      const rect = container.getBoundingClientRect();
+      const dx = touch.clientX - rect.left - pressStart.x;
+      const dy = touch.clientY - rect.top - pressStart.y;
+      if (Math.hypot(dx, dy) > MOVE_TOLERANCE_PX) cancelPress();
+    };
+
+    const onTouchEnd = () => {
+      cancelPress();
+      if (!pressFired) return;
+      pressFired = false;
+      window.setTimeout(() => {
+        if (mapRef.current) mapRef.current.dragging.enable();
+      }, 280);
+    };
+
+    container.addEventListener('touchstart', onTouchStart, { passive: true });
+    container.addEventListener('touchmove', onTouchMove, { passive: true });
+    container.addEventListener('touchend', onTouchEnd, { passive: true });
+    container.addEventListener('touchcancel', onTouchEnd, { passive: true });
+
     const invalidate = () => map.invalidateSize({ animate: false });
     const timer = window.setTimeout(invalidate, 80);
     const ro = new ResizeObserver(invalidate);
@@ -367,6 +467,12 @@ export const NaverRoadMap: React.FC<NaverRoadMapProps> = ({
     return () => {
       window.clearTimeout(timer);
       ro.disconnect();
+      cancelPress();
+      container.removeEventListener('touchstart', onTouchStart);
+      container.removeEventListener('touchmove', onTouchMove);
+      container.removeEventListener('touchend', onTouchEnd);
+      container.removeEventListener('touchcancel', onTouchEnd);
+      map.off('contextmenu', onContextMenu);
       map.off('moveend', scheduleRender);
       map.off('zoomend', scheduleRender);
       map.remove();

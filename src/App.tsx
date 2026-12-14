@@ -85,6 +85,8 @@ export function App() {
 
   // Modals
   const [showAddModal, setShowAddModal] = useState(false);
+  /** 지도에서 고른 좌표. 값이 있으면 등록 창이 그 위치로 바로 열린다. */
+  const [pickedLocation, setPickedLocation] = useState<{ lat: number; lng: number } | null>(null);
   const [showPorcoModal, setShowPorcoModal] = useState(false);
   const [showInstallGuide, setShowInstallGuide] = useState(false);
   const [editingRestaurant, setEditingRestaurant] = useState<Restaurant | null>(null);
@@ -128,6 +130,7 @@ export function App() {
     if (params.get('filter') === 'naver') setStatusFilter('naver');
     if (params.get('action') === 'add') {
       setEditingRestaurant(null);
+      setPickedLocation(null);
       setShowAddModal(true);
     }
   }, []);
@@ -364,6 +367,7 @@ export function App() {
     });
     setShowAddModal(false);
     setEditingRestaurant(null);
+    setPickedLocation(null);
     setSelectedRestaurantId(restaurant.id);
     setSelectedRegion(restaurant.region);
     showToast(
@@ -557,6 +561,20 @@ export function App() {
     if (window.matchMedia('(max-width: 760px)').matches) setSheetOpen(false);
   };
 
+  /** 지도 빈 곳 우클릭/길게 누르기 → 그 자리로 등록 창 열기 */
+  const handlePickMapLocation = (lat: number, lng: number) => {
+    setShowMenu(false);
+    setEditingRestaurant(null);
+    setPickedLocation({ lat, lng });
+    setShowAddModal(true);
+  };
+
+  const closeAddModal = () => {
+    setShowAddModal(false);
+    setEditingRestaurant(null);
+    setPickedLocation(null);
+  };
+
   const contextLabel = activeTrail
     ? activeTrail.title
     : selectedTvShow !== 'all'
@@ -588,6 +606,7 @@ export function App() {
           activeTrail={activeTrail}
           detailOpen={Boolean(selectedRestaurant)}
           onSelectRestaurant={pickRestaurant}
+          onPickLocation={handlePickMapLocation}
           onSelectRegion={(code) => {
             setActiveTrail(null);
             setSelectedRegion(code);
@@ -770,6 +789,7 @@ export function App() {
                 onClick={() => {
                   setShowMenu(false);
                   setEditingRestaurant(null);
+                  setPickedLocation(null);
                   setShowAddModal(true);
                 }}
               >
@@ -1097,6 +1117,7 @@ export function App() {
           onUpdateNote={updateNote}
           onFilterByShow={handleFilterByShowFromDrawer}
           onEditCustom={(r) => {
+            setPickedLocation(null);
             setEditingRestaurant(r);
             setShowAddModal(true);
           }}
@@ -1109,15 +1130,14 @@ export function App() {
         {showAddModal && (
           <AddRestaurantModal
             initial={editingRestaurant}
+            pickedLocation={pickedLocation}
             allRestaurants={allRestaurants}
-            onClose={() => {
-              setShowAddModal(false);
-              setEditingRestaurant(null);
-            }}
+            onClose={closeAddModal}
             onSave={handleSaveCustomRestaurant}
             onOpenExisting={(r) => {
               setShowAddModal(false);
               setEditingRestaurant(null);
+              setPickedLocation(null);
               setSelectedRestaurantId(r.id);
               showToast(`'${r.name}'은(는) 이미 아틀라스에 있습니다.`);
             }}

@@ -28,6 +28,8 @@ import {
 
 interface AddRestaurantModalProps {
   initial?: Restaurant | null;
+  /** 지도에서 고른 좌표. 있으면 '직접 입력' 탭으로 바로 열고 이 좌표를 고정한다. */
+  pickedLocation?: { lat: number; lng: number } | null;
   allRestaurants: Restaurant[];
   onClose: () => void;
   onSave: (restaurant: Restaurant) => void;
@@ -220,13 +222,27 @@ const COORD_NOTE: Record<string, string> = {
 
 export const AddRestaurantModal: React.FC<AddRestaurantModalProps> = ({
   initial,
+  pickedLocation,
   allRestaurants,
   onClose,
   onSave,
   onOpenExisting,
 }) => {
   const editing = Boolean(initial);
-  const [manual, setManual] = useState(editing);
+  const pinned = useMemo(
+    () =>
+      !editing && pickedLocation
+        ? { lat: round(pickedLocation.lat), lng: round(pickedLocation.lng) }
+        : null,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [editing, pickedLocation?.lat, pickedLocation?.lng]
+  );
+  const [manual, setManual] = useState(Boolean(editing) || Boolean(pinned));
+  const [pinnedAddress, setPinnedAddress] = useState<string | null>(null);
+  const [pinnedLookup, setPinnedLookup] = useState<'idle' | 'loading' | 'done' | 'failed'>(
+    pinned ? 'loading' : 'idle'
+  );
+  const nameInputRef = useRef<HTMLInputElement>(null);
 
   // --- search ---
   const [query, setQuery] = useState('');
@@ -270,6 +286,29 @@ export const AddRestaurantModal: React.FC<AddRestaurantModalProps> = ({
       // ignore quota errors
     }
   }, [addedBy]);
+
+  // 지도에서 고른 좌표 → 한글 주소 자동 조회 + 가게 이름 칸 자동 포커스
+  useEffect(() => {
+    if (!pinned) return;
+    let cancelled = false;
+    setPinnedLookup('loading');
+    void reverseKoreanAddress(pinned.lat, pinned.lng).then((found) => {
+      if (cancelled) return;
+      if (found?.address) {
+        setPinnedAddress(found.address);
+        setAddress((prev) => (prev.trim() ? prev : found.address));
+        setPinnedLookup('done');
+      } else {
+        setPinnedLookup('failed');
+      }
+    });
+    const focusTimer = window.setTimeout(() => nameInputRef.current?.focus(), 140);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(focusTimer);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pinned?.lat, pinned?.lng]);
 
   const existingIndex = useMemo(() => {
     const map = new Map<string, Restaurant[]>();
@@ -579,7 +618,11 @@ export const AddRestaurantModal: React.FC<AddRestaurantModalProps> = ({
       onOpenExisting(matched);
       return;
     }
-    const region = initial?.region || guessRegion(initial?.coordinates.lat, initial?.coordinates.lng, address);
+    const region =
+      initial?.region ||
+      (pinned
+        ? guessRegion(pinned.lat, pinned.lng, address)
+        : guessRegion(initial?.coordinates.lat, initial?.coordinates.lng, address));
     const regionMeta = REGIONS[region];
     const payload: Restaurant = {
       ...(initial || {}),
@@ -594,11 +637,13 @@ export const AddRestaurantModal: React.FC<AddRestaurantModalProps> = ({
       priceRange: initial?.priceRange || '매장 확인',
       priceTier: initial?.priceTier || 2,
       rating: initial?.rating || 4.5,
-      coordinates: initial?.coordinates || regionMeta.center,
+      coordinates: initial?.coordinates || pinned || regionMeta.center,
       address: address.trim() || initial?.address || `${regionMeta.name} ${regionMeta.shortName}`,
       hours: initial?.hours || '매장 확인',
       closedDays: initial?.closedDays || '정보 없음',
-      story: story.trim() || `직접 등록한 내 맛집입니다.`,
+      story:
+        story.trim() ||
+        (pinned ? '지도에서 고른 위치에 직접 등록한 내 맛집입니다.' : `직접 등록한 내 맛집입니다.`),
       tags: initial?.tags?.length ? initial.tags : ['내맛집'],
       bestSeason: initial?.bestSeason || '사계절',
       tvCount: initial?.tvCount || 1,
@@ -628,7 +673,9 @@ export const AddRestaurantModal: React.FC<AddRestaurantModalProps> = ({
             <p style={{ fontSize: 12, color: 'var(--ink-subtle)', marginTop: 2 }}>
               {editing
                 ? '이름·메뉴·메모만 고쳐도 바로 저장됩니다.'
-                : '네이버 지도에서 공유한 문구를 붙여넣으면 상호·주소·좌표가 채워져 바로 등록됩니다.'}
+                : pinned
+                  ? '지도에서 고른 위치입니다. 상호명만 적으면 그 자리에 바로 등록됩니다.'
+                  : '네이버 지도에서 공유한 문구를 붙여넣으면 상호·주소·좌표가 채워져 바로 등록됩니다.'}
             </p>
           </div>
           <button className="btn btn-ghost" onClick={onClose} aria-label="닫기">
@@ -972,12 +1019,39 @@ export const AddRestaurantModal: React.FC<AddRestaurantModalProps> = ({
             </div>
           ) : (
             <form onSubmit={handleManualSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              {pinned && (
+                <div className="pinned-location" aria-label="지도에서 고른 위치">
+                  <span className="pinned-location-icon">
+                    <MapPin size={15} />
+                  </span>
+                  <div className="pinned-location-body">
+                    <strong>지도에서 고른 위치</strong>
+                    <span className="pinned-location-coords">
+                      {pinned.lat.toFixed(5)}, {pinned.lng.toFixed(5)}
+                    </span>
+                    <span
+                      className={`pinned-location-addr ${
+                        pinnedLookup === 'failed' ? 'is-warn' : ''
+                      }`}
+                    >
+                      {pinnedLookup === 'loading'
+                        ? '선택한 위치 주소를 불러오는 중…'
+                        : pinnedLookup === 'failed'
+                          ? '주소를 찾지 못했습니다. 좌표 그대로 등록할 수 있습니다.'
+                          : pinnedAddress}
+                    </span>
+                  </div>
+                  <span className="pinned-location-tag">핀 고정</span>
+                </div>
+              )}
+
               <div className="form-field">
                 <label className="form-label">맛집 이름 *</label>
                 <input
                   className="form-input"
                   required
                   autoFocus
+                  ref={nameInputRef}
                   placeholder="예: 을지로 평래옥"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
@@ -1021,10 +1095,16 @@ export const AddRestaurantModal: React.FC<AddRestaurantModalProps> = ({
               </div>
 
               <div className="form-field">
-                <label className="form-label">주소 (비우면 시·도 중심에 표시)</label>
+                <label className="form-label">
+                  {pinned ? '주소 (지도에서 고른 위치 기준)' : '주소 (비우면 시·도 중심에 표시)'}
+                </label>
                 <input
                   className="form-input"
-                  placeholder="예: 서울특별시 중구 마른내로 21-1"
+                  placeholder={
+                    pinnedLookup === 'loading'
+                      ? '선택한 위치 주소를 불러오는 중…'
+                      : '예: 서울특별시 중구 마른내로 21-1'
+                  }
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
                 />
