@@ -755,9 +755,9 @@ export const AddRestaurantModal: React.FC<AddRestaurantModalProps> = ({
                       void ingestPaste(pasted);
                     }}
                     placeholder={
-                      '[네이버지도]\n평래옥\n서울 중구 마른내로 21-1\nhttps://naver.me/xxxxxxx\n\n← 이런 공유 문구를 그대로 붙여넣으세요'
+                      '[네이버지도]\n평래옥\n서울 중구 마른내로 21-1\nhttps://naver.me/xxxxxxx'
                     }
-                    style={{ fontSize: 12.5, lineHeight: 1.5, paddingRight: 30 }}
+                    style={{ fontSize: 12.5, lineHeight: 1.5, paddingRight: 30, minHeight: 76 }}
                   />
                   {pasteBusy && (
                     <Loader2
