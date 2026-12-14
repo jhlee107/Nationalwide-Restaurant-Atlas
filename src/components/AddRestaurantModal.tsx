@@ -658,7 +658,7 @@ export const AddRestaurantModal: React.FC<AddRestaurantModalProps> = ({
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div className="form-field" style={{ marginBottom: 0 }}>
                 <label className="form-label" style={{ fontSize: 11.5 }}>
-                  등록자 이름·별명 (같이 쓰는 사람 구분용)
+                  등록자 이름·별명
                 </label>
                 <input
                   className="form-input"
