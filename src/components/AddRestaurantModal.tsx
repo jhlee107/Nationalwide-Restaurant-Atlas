@@ -1,16 +1,30 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, ExternalLink, Loader2, MapPin, Search, Sparkles, X } from 'lucide-react';
+import {
+  Check,
+  ClipboardPaste,
+  ExternalLink,
+  Loader2,
+  MapPin,
+  Search,
+  Sparkles,
+  X,
+} from 'lucide-react';
 import { REGIONS } from '../data/koreaMap';
 import { FOOD_CATEGORIES } from '../data/catalog';
-import { FoodCategory, Restaurant } from '../types';
+import { FoodCategory, RegionCode, Restaurant } from '../types';
 import {
   canonicalName,
   distanceMeters,
   guessCategoryFromText,
   guessCityFromAddress,
   guessRegion,
-  isFoodPlace,
 } from '../utils/placeMapping';
+import {
+  GeocodeOutcome,
+  ParsedNaverPlace,
+  geocodeParsedPaste,
+  parseNaverPaste,
+} from '../utils/naverPaste';
 
 interface AddRestaurantModalProps {
   initial?: Restaurant | null;
@@ -121,7 +135,6 @@ async function searchNominatim(q: string, signal: AbortSignal): Promise<SearchHi
   url.searchParams.set('limit', '8');
   const res = await fetch(url.toString(), {
     signal,
-    // Photon은 Accept-Language를 보고 지명 언어를 고른다. ko를 보내면 OSM의 한글 지명이 온다.
     headers: { Accept: 'application/json', 'Accept-Language': 'ko' },
   });
   if (!res.ok) throw new Error('nominatim failed');
@@ -188,31 +201,22 @@ async function reverseKoreanAddress(
   }
 }
 
-/** 네이버 지도 공유 텍스트·링크·좌표에서 위치를 뽑아낸다. */
-function parseNaverPaste(text: string): { name: string; lat?: number; lng?: number; address: string; placeUrl?: string } {
-  const raw = text.trim();
-  const coordMatch =
-    raw.match(/(3[3-8]\.\d{3,})\s*[, ]\s*(12[4-9]\.\d{3,})/) ||
-    raw.match(/lat=?(3[3-8]\.\d{3,}).{0,12}?l(?:ng|on)=?(12[4-9]\.\d{3,})/i);
-  const lat = coordMatch ? round(Number(coordMatch[1])) : undefined;
-  const lng = coordMatch ? round(Number(coordMatch[2])) : undefined;
+type PastePhase = 'idle' | 'reading' | 'geocoding';
 
-  const placeUrlMatch = raw.match(/https?:\/\/[^\s]*?(?:entry\/place|place|restaurant\/cafe)\/(\d{6,})/);
-  const placeId = placeUrlMatch ? placeUrlMatch[1] : undefined;
-  const placeUrl = placeId
-    ? `https://map.naver.com/p/entry/place/${placeId}`
-    : (raw.match(/https?:\/\/[^\s]+/) || [])[0];
+type PendingName = {
+  parsed: ParsedNaverPlace;
+  coords: { lat: number; lng: number };
+  address: string;
+  precision?: GeocodeOutcome['precision'];
+  suggestion: string;
+};
 
-  const lines = raw
-    .split(/\r?\n/)
-    .map((l) => l.trim())
-    .filter(Boolean)
-    .filter((l) => !/^https?:\/\//.test(l));
-  const name = (lines[0] || '').replace(/^[★⭐\s]+/, '').trim();
-  const address = lines.find((l) => /(?:시|도|군|구|로|길|동)\s/.test(l) || /(?:로|길)\s*\d/.test(l)) || '';
-
-  return { name, lat, lng, address, placeUrl };
-}
+const COORD_NOTE: Record<string, string> = {
+  place: '',
+  address: '',
+  road: ' · 주소 기준 좌표',
+  area: ' · 동 중심 좌표(대략)',
+};
 
 export const AddRestaurantModal: React.FC<AddRestaurantModalProps> = ({
   initial,
@@ -239,9 +243,25 @@ export const AddRestaurantModal: React.FC<AddRestaurantModalProps> = ({
   const [signatureMenu, setSignatureMenu] = useState(initial?.signatureMenu || '');
   const [address, setAddress] = useState(initial?.address || '');
   const [story, setStory] = useState(initial?.story || '');
-  const [pasteText, setPasteText] = useState('');
-  const [showPaste, setShowPaste] = useState(false);
   const [addedBy, setAddedBy] = useState(initial?.addedBy || loadAddedBy());
+
+  // --- 네이버 지도 붙여넣기 ---
+  const [pasteText, setPasteText] = useState('');
+  const [pastePhase, setPastePhase] = useState<PastePhase>('idle');
+  const [pasteError, setPasteError] = useState<string | null>(null);
+  const [pasteNotice, setPasteNotice] = useState<string | null>(null);
+  const [pendingName, setPendingName] = useState<PendingName | null>(null);
+  const [pendingNameValue, setPendingNameValue] = useState('');
+  const pasteAbortRef = useRef<AbortController | null>(null);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      pasteAbortRef.current?.abort();
+    };
+  }, []);
 
   useEffect(() => {
     try {
@@ -317,7 +337,9 @@ export const AddRestaurantModal: React.FC<AddRestaurantModalProps> = ({
             .catch(() => {
               if (controller.signal.aborted) return;
               setHits([]);
-              setSearchError('장소 검색이 잠시 응답하지 않습니다. 아래 직접 입력이나 네이버 지도 링크 붙여넣기를 써 주세요.');
+              setSearchError(
+                '장소 검색이 잠시 응답하지 않습니다. 위 네이버 지도 붙여넣기나 직접 입력을 써 주세요.'
+              );
             });
         })
         .finally(() => {
@@ -382,32 +404,55 @@ export const AddRestaurantModal: React.FC<AddRestaurantModalProps> = ({
     setSavedName(hit.name);
   };
 
-  const handlePasteImport = () => {
-    const parsed = parseNaverPaste(pasteText);
-    if (!parsed.name && !parsed.lat) {
-      setSearchError('붙여넣은 내용에서 장소를 찾지 못했습니다.');
-      return;
+  /** 같은 이름이 이미 아틀라스에 있으면 그 맛집을 돌려준다(가까운 곳 → 같은 지역 순). */
+  const findSameRestaurant = (
+    nm: string,
+    coords: { lat: number; lng: number },
+    region: RegionCode
+  ): Restaurant | null => {
+    const candidates = existingIndex.get(canonicalName(nm)) || [];
+    if (candidates.length === 0) return null;
+    let nearest: Restaurant | null = null;
+    let nearestDist = Number.POSITIVE_INFINITY;
+    for (const c of candidates) {
+      const d = distanceMeters(c.coordinates, coords);
+      if (d < nearestDist) {
+        nearestDist = d;
+        nearest = c;
+      }
     }
-    const region = guessRegion(parsed.lat, parsed.lng, parsed.address);
+    if (nearest && nearestDist <= 800) return nearest;
+    const sameArea = candidates.find(
+      (c) => c.region === region && distanceMeters(c.coordinates, coords) <= 3000
+    );
+    return sameArea || null;
+  };
+
+  const buildPasteRestaurant = (
+    parsed: ParsedNaverPlace,
+    coords: { lat: number; lng: number },
+    spotName: string,
+    spotAddress: string,
+    precision?: GeocodeOutcome['precision']
+  ): Restaurant => {
+    const region = guessRegion(coords.lat, coords.lng, spotAddress);
     const regionMeta = REGIONS[region];
-    const spot: Restaurant = {
+    const note = precision ? COORD_NOTE[precision] || '' : '';
+    return {
       id: `custom-${Date.now().toString(36)}`,
-      name: parsed.name || '내 맛집',
+      name: spotName,
       region,
-      city: parsed.address ? guessCityFromAddress(parsed.address, region) : regionMeta.shortName,
-      category: guessCategoryFromText(`${parsed.name} ${parsed.address}`),
+      city: spotAddress ? guessCityFromAddress(spotAddress, region) : regionMeta.shortName,
+      category: guessCategoryFromText(`${spotName} ${spotAddress}`),
       signatureMenu: '대표 메뉴',
       priceRange: '매장 확인',
       priceTier: 2,
       rating: 4.5,
-      coordinates: {
-        lat: parsed.lat ?? regionMeta.center.lat,
-        lng: parsed.lng ?? regionMeta.center.lng,
-      },
-      address: parsed.address || `${regionMeta.name} (네이버 지도 저장)`,
+      coordinates: coords,
+      address: spotAddress || `${regionMeta.name} ${regionMeta.shortName}`,
       hours: '매장 확인',
       closedDays: '정보 없음',
-      story: '네이버 지도에서 붙여넣어 등록한 내 맛집입니다.',
+      story: `${spotAddress ? `${spotAddress} · ` : ''}네이버 지도에서 붙여넣어 등록한 내 맛집입니다.${note}`,
       tags: ['내맛집', '네이버지도'],
       bestSeason: '사계절',
       tvCount: 1,
@@ -415,10 +460,114 @@ export const AddRestaurantModal: React.FC<AddRestaurantModalProps> = ({
       isCustom: true,
       createdAt: new Date().toISOString(),
       naverPlaceUrl: parsed.placeUrl,
+      naverPlaceId: parsed.placeId,
       addedBy: addedBy.trim() || undefined,
       addedAt: new Date().toISOString(),
     };
-    onSave(spot);
+  };
+
+  const registerPaste = (
+    parsed: ParsedNaverPlace,
+    coords: { lat: number; lng: number },
+    spotName: string,
+    spotAddress: string,
+    precision?: GeocodeOutcome['precision']
+  ) => {
+    const region = guessRegion(coords.lat, coords.lng, spotAddress);
+    const same = findSameRestaurant(spotName, coords, region);
+    if (same) {
+      onOpenExisting(same);
+      return;
+    }
+    onSave(buildPasteRestaurant(parsed, coords, spotName, spotAddress, precision));
+  };
+
+  /** 붙여넣은 네이버 지도 문구를 읽어 좌표를 찾고, 새 맛집이면 바로 등록한다. */
+  const ingestPaste = async (text: string) => {
+    const raw = (text || '').trim();
+    if (!raw) return;
+    if (editing) return;
+    pasteAbortRef.current?.abort();
+    const controller = new AbortController();
+    pasteAbortRef.current = controller;
+
+    setPasteText(raw);
+    setPasteError(null);
+    setPasteNotice(null);
+    setPendingName(null);
+
+    const parsed = parseNaverPaste(raw);
+    const hasCoords =
+      typeof parsed.lat === 'number' &&
+      typeof parsed.lng === 'number' &&
+      Number.isFinite(parsed.lat) &&
+      Number.isFinite(parsed.lng);
+
+    if (!parsed.name && !parsed.address && !hasCoords) {
+      setPasteError(
+        '링크만으로는 장소를 확인할 수 없습니다. 네이버 지도에서 장소를 연 뒤 ··· → 공유 → 텍스트 복사를 눌러 상호와 주소가 함께 복사되게 해 주세요.'
+      );
+      return;
+    }
+
+    setPastePhase(hasCoords && parsed.name ? 'reading' : 'geocoding');
+    let geo: GeocodeOutcome | null = null;
+    if (!hasCoords) {
+      geo = await geocodeParsedPaste(parsed, controller.signal);
+      if (controller.signal.aborted || !mountedRef.current) return;
+    }
+    setPastePhase('idle');
+
+    const coords =
+      hasCoords && typeof parsed.lat === 'number' && typeof parsed.lng === 'number'
+        ? { lat: parsed.lat, lng: parsed.lng }
+        : geo
+          ? { lat: geo.lat, lng: geo.lng }
+          : null;
+    const precision: GeocodeOutcome['precision'] | undefined = hasCoords
+      ? 'place'
+      : geo?.precision;
+    const spotAddress = parsed.address || geo?.address || '';
+
+    if (!coords) {
+      setQuery(parsed.name || parsed.address);
+      setPasteError(
+        `'${parsed.name || parsed.address}'의 좌표를 찾지 못했습니다. 위 검색창에 이름이 채워졌으니 결과를 눌러 등록하거나, 주소를 조금 더 자세히 복사해 다시 붙여넣어 주세요.`
+      );
+      return;
+    }
+
+    if (!parsed.name) {
+      setPendingName({
+        parsed,
+        coords,
+        address: spotAddress,
+        precision,
+        suggestion: geo?.name || '',
+      });
+      setPendingNameValue(geo?.name || '');
+      setPasteNotice('상호가 없는 문구입니다. 이름을 확인해 주세요.');
+      return;
+    }
+
+    registerPaste(parsed, coords, parsed.name, spotAddress, precision);
+  };
+
+  const handleClipboardPaste = async () => {
+    setPasteError(null);
+    try {
+      if (!navigator.clipboard?.readText) throw new Error('unsupported');
+      const text = await navigator.clipboard.readText();
+      if (!text?.trim()) {
+        setPasteError('클립보드가 비어 있습니다. 네이버 지도에서 공유 → 텍스트 복사를 먼저 눌러 주세요.');
+        return;
+      }
+      await ingestPaste(text);
+    } catch {
+      setPasteError(
+        '브라우저가 클립보드 읽기를 막았습니다. 아래 입력창을 길게 눌러 [붙여넣기]를 눌러 주세요.'
+      );
+    }
   };
 
   const handleManualSubmit = (e: React.FormEvent) => {
@@ -462,7 +611,13 @@ export const AddRestaurantModal: React.FC<AddRestaurantModalProps> = ({
     onSave(payload);
   };
 
-  const naverSearchUrl = `https://map.naver.com/p/search/${encodeURIComponent(query.trim() || name.trim())}`;
+  const naverSearchUrl = query.trim()
+    ? `https://map.naver.com/p/search/${encodeURIComponent(query.trim())}`
+    : name.trim()
+      ? `https://map.naver.com/p/search/${encodeURIComponent(name.trim())}`
+      : 'https://map.naver.com/p';
+
+  const pasteBusy = pastePhase !== 'idle';
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
@@ -473,7 +628,7 @@ export const AddRestaurantModal: React.FC<AddRestaurantModalProps> = ({
             <p style={{ fontSize: 12, color: 'var(--ink-subtle)', marginTop: 2 }}>
               {editing
                 ? '이름·메뉴·메모만 고쳐도 바로 저장됩니다.'
-                : '장소를 검색해 결과를 누르면 이름·주소·지역·좌표가 자동으로 채워져 바로 등록됩니다.'}
+                : '네이버 지도에서 공유한 문구를 붙여넣으면 상호·주소·좌표가 채워져 바로 등록됩니다.'}
             </p>
           </div>
           <button className="btn btn-ghost" onClick={onClose} aria-label="닫기">
@@ -514,6 +669,193 @@ export const AddRestaurantModal: React.FC<AddRestaurantModalProps> = ({
                 />
               </div>
 
+              {/* 네이버 지도 검색 → 붙여넣기 → 즉시 등록 */}
+              <div
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 9,
+                  padding: 12,
+                  border: '1px solid rgba(3,199,90,0.45)',
+                  borderRadius: 12,
+                  background: 'rgba(3,199,90,0.055)',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+                  <span
+                    style={{
+                      width: 22,
+                      height: 22,
+                      borderRadius: 6,
+                      background: '#03C75A',
+                      color: '#fff',
+                      display: 'grid',
+                      placeItems: 'center',
+                      fontSize: 13,
+                      fontWeight: 900,
+                      flexShrink: 0,
+                    }}
+                  >
+                    N
+                  </span>
+                  <strong style={{ fontSize: 13.5 }}>네이버 지도에서 붙여넣어 바로 등록</strong>
+                </div>
+                <div
+                  style={{
+                    fontSize: 11.5,
+                    color: 'var(--ink-muted)',
+                    lineHeight: 1.55,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 1,
+                  }}
+                >
+                  <span>
+                    ① <b>네이버 지도에서 검색</b>을 눌러 가게를 찾습니다.
+                  </span>
+                  <span>
+                    ② 장소 화면에서 <b>··· → 공유 → 텍스트 복사</b>를 누릅니다.
+                  </span>
+                  <span>
+                    ③ 아래 칸에 <b>붙여넣으면</b> 상호·주소·좌표가 채워져 바로 등록됩니다.
+                  </span>
+                </div>
+
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <a
+                    className="btn btn-primary"
+                    style={{ padding: '5px 10px', fontSize: 12, textDecoration: 'none' }}
+                    href={naverSearchUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    네이버 지도에서 검색 <ExternalLink size={11} />
+                  </a>
+                  <button
+                    type="button"
+                    className="btn btn-ghost"
+                    style={{ padding: '5px 10px', fontSize: 12 }}
+                    onClick={() => void handleClipboardPaste()}
+                    disabled={pasteBusy}
+                  >
+                    <ClipboardPaste size={12} /> 클립보드 붙여넣기
+                  </button>
+                </div>
+
+                <div style={{ position: 'relative' }}>
+                  <textarea
+                    className="form-textarea"
+                    rows={3}
+                    value={pasteText}
+                    onChange={(e) => setPasteText(e.target.value)}
+                    onPaste={(e) => {
+                      const pasted = e.clipboardData?.getData('text') || '';
+                      if (!pasted.trim()) return;
+                      e.preventDefault();
+                      void ingestPaste(pasted);
+                    }}
+                    placeholder={
+                      '[네이버지도]\n평래옥\n서울 중구 마른내로 21-1\nhttps://naver.me/xxxxxxx\n\n← 이런 공유 문구를 그대로 붙여넣으세요'
+                    }
+                    style={{ fontSize: 12.5, lineHeight: 1.5, paddingRight: 30 }}
+                  />
+                  {pasteBusy && (
+                    <Loader2
+                      size={15}
+                      className="spin"
+                      style={{ position: 'absolute', right: 10, top: 10, color: '#03C75A' }}
+                    />
+                  )}
+                </div>
+
+                <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    style={{ padding: '5px 12px', fontSize: 12 }}
+                    onClick={() => void ingestPaste(pasteText)}
+                    disabled={pasteBusy || !pasteText.trim()}
+                  >
+                    {pasteBusy ? '좌표 찾는 중…' : '붙여넣은 장소 바로 등록'}
+                  </button>
+                  {pasteBusy && (
+                    <span style={{ fontSize: 11.5, color: 'var(--ink-muted)' }}>
+                      {pastePhase === 'geocoding'
+                        ? '주소로 지도 좌표를 찾는 중입니다 (2~4초)'
+                        : '등록하는 중…'}
+                    </span>
+                  )}
+                </div>
+
+                {pendingName && (
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 6,
+                      padding: 9,
+                      borderRadius: 9,
+                      background: 'var(--bg-paper, #fff)',
+                      border: '1px solid var(--border)',
+                    }}
+                  >
+                    <span style={{ fontSize: 11.5, color: 'var(--ink-muted)' }}>
+                      붙여넣은 문구에 상호가 없습니다. 등록할 이름을 확인해 주세요.
+                      {pendingName.address ? ` (${pendingName.address})` : ''}
+                    </span>
+                    <div style={{ display: 'flex', gap: 6 }}>
+                      <input
+                        className="form-input"
+                        style={{ flex: 1, height: 34, fontSize: 13 }}
+                        value={pendingNameValue}
+                        onChange={(e) => setPendingNameValue(e.target.value)}
+                        placeholder="가게 이름"
+                      />
+                      <button
+                        type="button"
+                        className="btn btn-primary"
+                        style={{ padding: '0 12px', fontSize: 12 }}
+                        disabled={!pendingNameValue.trim()}
+                        onClick={() => {
+                          const nm = pendingNameValue.trim();
+                          if (!nm) return;
+                          registerPaste(
+                            pendingName.parsed,
+                            pendingName.coords,
+                            nm,
+                            pendingName.address,
+                            pendingName.precision
+                          );
+                        }}
+                      >
+                        이 이름으로 등록
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {pasteNotice && !pendingName && (
+                  <div style={{ fontSize: 11.5, color: 'var(--ink-muted)' }}>{pasteNotice}</div>
+                )}
+                {pasteError && (
+                  <div style={{ fontSize: 11.5, color: '#C84B31', lineHeight: 1.5 }}>{pasteError}</div>
+                )}
+              </div>
+
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  color: 'var(--ink-subtle)',
+                  fontSize: 11,
+                }}
+              >
+                <span style={{ flex: 1, height: 1, background: 'var(--border)' }} />
+                또는 아틀라스에서 직접 검색
+                <span style={{ flex: 1, height: 1, background: 'var(--border)' }} />
+              </div>
+
               <div style={{ position: 'relative' }}>
                 <Search
                   size={15}
@@ -522,7 +864,6 @@ export const AddRestaurantModal: React.FC<AddRestaurantModalProps> = ({
                 <input
                   className="form-input"
                   style={{ paddingLeft: 34, height: 42, fontSize: 15 }}
-                  autoFocus
                   placeholder="식당 이름이나 동네로 검색 (예: 평래옥, 정왕동 국밥)"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
@@ -542,51 +883,6 @@ export const AddRestaurantModal: React.FC<AddRestaurantModalProps> = ({
                   />
                 )}
               </div>
-
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', fontSize: 11.5 }}>
-                <a
-                  className="btn btn-ghost"
-                  style={{ padding: '4px 9px', fontSize: 11.5 }}
-                  href={naverSearchUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  네이버 지도에서 검색 <ExternalLink size={11} />
-                </a>
-                <button
-                  type="button"
-                  className="btn btn-ghost"
-                  style={{ padding: '4px 9px', fontSize: 11.5 }}
-                  onClick={() => setShowPaste((v) => !v)}
-                >
-                  네이버 링크·좌표 붙여넣기
-                </button>
-              </div>
-
-              {showPaste && (
-                <div
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: 8,
-                    padding: 10,
-                    border: '1px solid var(--border)',
-                    borderRadius: 10,
-                    background: 'var(--bg-sea)',
-                  }}
-                >
-                  <textarea
-                    className="form-textarea"
-                    rows={3}
-                    placeholder={'네이버 지도 공유 문구나 주소, 좌표를 붙여넣으세요.\n예) 평래옥\\n서울 중구 마른내로 21-1\\nhttps://map.naver.com/p/entry/place/11619687'}
-                    value={pasteText}
-                    onChange={(e) => setPasteText(e.target.value)}
-                  />
-                  <button type="button" className="btn btn-primary" onClick={handlePasteImport}>
-                    붙여넣은 장소 바로 등록
-                  </button>
-                </div>
-              )}
 
               {query.trim().length >= 2 && !searching && hits.length === 0 && !searchError && (
                 <div className="empty-state" style={{ padding: '18px 12px' }}>
