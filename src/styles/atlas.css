@@ -261,7 +261,8 @@ button {
 .map-corner-controls {
   position: absolute;
   right: 10px;
-  bottom: calc(96px + var(--safe-bottom));
+  /* 줌(위)과 저작권 표시(아래) 사이 — 두 컨트롤 모두와 겹치지 않는 높이 */
+  bottom: calc(104px + var(--safe-bottom));
   z-index: 800;
   display: flex;
   align-items: flex-end;
@@ -2062,9 +2063,6 @@ button {
     padding: 7px;
   }
 
-  .map-corner-controls {
-    bottom: calc(88px + var(--safe-bottom));
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
