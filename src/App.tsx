@@ -5,6 +5,7 @@ import {
   Compass,
   Download,
   FileSpreadsheet,
+  LocateFixed,
   Menu,
   Plus,
   RotateCcw,
@@ -31,6 +32,7 @@ import {
 } from './data/catalog';
 import { loadAtlasDataset } from './data/atlasData';
 import { NAVER_STAR_LABEL, restaurantIsNaverStarred } from './utils/naver';
+import { UserLocation, formatDistance, haversineMeters } from './utils/geo';
 import { CulinaryTrail, FoodCategory, RegionCode, Restaurant, UserNote } from './types';
 import {
   DEFAULT_USER_NOTE,
@@ -53,7 +55,7 @@ const NaverBookmarkModal = lazy(() =>
 
 type StatusFilter = 'all' | 'visited' | 'bookmarked' | 'naver';
 type TvTierFilter = 'all' | 'legend' | 'verified' | 'local';
-type SortKey = 'tvDesc' | 'tvAsc' | 'rating' | 'region' | 'priceAsc';
+type SortKey = 'tvDesc' | 'tvAsc' | 'rating' | 'region' | 'priceAsc' | 'distance';
 type SheetTab = 'list' | 'trails';
 
 export function App() {
@@ -93,6 +95,13 @@ export function App() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [visibleCount, setVisibleCount] = useState(60);
 
+  // 내 현재 위치(GPS) — 지도 마커·거리 표시·가까운 순 정렬에 함께 쓴다.
+  const [userLocation, setUserLocation] = useState<UserLocation | null>(null);
+  const [locating, setLocating] = useState(false);
+  const locatingRef = useRef(false);
+  const userLocationRef = useRef<UserLocation | null>(null);
+  userLocationRef.current = userLocation;
+
   const fileInputRef = useRef<HTMLInputElement>(null);
   const toastTimerRef = useRef<number | null>(null);
   const headerRef = useRef<HTMLElement | null>(null);
@@ -102,6 +111,68 @@ export function App() {
     setToastMessage(msg);
     if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
     toastTimerRef.current = window.setTimeout(() => setToastMessage(null), 2600);
+  };
+
+  /** GPS로 현재 위치를 받아 온다. 실패하면 원인을 한국어 토스트로 알린다. */
+  const requestUserLocation = () => {
+    if (typeof navigator === 'undefined' || !('geolocation' in navigator)) {
+      showToast('이 브라우저에서는 위치 기능을 사용할 수 없습니다.');
+      return;
+    }
+    if (typeof window !== 'undefined' && window.isSecureContext === false) {
+      showToast('위치 기능은 HTTPS(보안) 주소에서만 사용할 수 있습니다.');
+      return;
+    }
+    if (locatingRef.current) return;
+    locatingRef.current = true;
+    setLocating(true);
+    try {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          locatingRef.current = false;
+          setLocating(false);
+          setUserLocation({
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude,
+            accuracy: pos.coords.accuracy,
+          });
+        },
+        (err) => {
+          locatingRef.current = false;
+          setLocating(false);
+          if (err.code === 1) {
+            showToast(
+              '위치 권한이 거부되었습니다. 브라우저 설정에서 이 사이트의 위치 권한을 허용해 주세요.'
+            );
+          } else if (err.code === 2) {
+            showToast(
+              '현재 위치를 확인할 수 없습니다. 기기의 위치 서비스를 켜고 다시 시도해 주세요.'
+            );
+          } else if (err.code === 3) {
+            showToast('위치 확인 시간이 초과되었습니다. 잠시 후 다시 시도해 주세요.');
+          } else {
+            showToast('현재 위치를 가져오지 못했습니다. 잠시 후 다시 시도해 주세요.');
+          }
+          // 위치 없이 '가까운 순'만 남으면 순서가 애매하므로 기본 정렬로 되돌린다.
+          if (!userLocationRef.current) {
+            setSortKey((cur) => (cur === 'distance' ? 'tvDesc' : cur));
+          }
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
+      );
+    } catch {
+      locatingRef.current = false;
+      setLocating(false);
+      showToast('현재 위치를 가져오지 못했습니다. 잠시 후 다시 시도해 주세요.');
+    }
+  };
+
+  const handleSortChange = (value: SortKey) => {
+    setSortKey(value);
+    if (value === 'distance' && !userLocation) {
+      showToast('현재 위치를 확인해 가까운 순으로 정렬합니다…');
+      requestUserLocation();
+    }
   };
 
   // Load the 2,800-spot dataset as a separate chunk after the map shell paints.
@@ -294,6 +365,11 @@ export function App() {
         return REGIONS[a.region].shortName.localeCompare(REGIONS[b.region].shortName, 'ko');
       }
       if (sortKey === 'priceAsc') return a.priceTier - b.priceTier || b.tvCount - a.tvCount;
+      if (sortKey === 'distance' && userLocation) {
+        const da = haversineMeters(userLocation, a.coordinates);
+        const db = haversineMeters(userLocation, b.coordinates);
+        return da - db || b.tvCount - a.tvCount;
+      }
       return b.tvCount - a.tvCount;
     });
   }, [
@@ -308,6 +384,7 @@ export function App() {
     sortKey,
     userNotes,
     activeTrail,
+    userLocation,
   ]);
 
   const selectedRestaurant = useMemo(
@@ -605,6 +682,9 @@ export function App() {
           selectedRestaurantId={selectedRestaurantId}
           activeTrail={activeTrail}
           detailOpen={Boolean(selectedRestaurant)}
+          userLocation={userLocation}
+          locating={locating}
+          onRequestLocation={requestUserLocation}
           onSelectRestaurant={pickRestaurant}
           onPickLocation={handlePickMapLocation}
           onSelectRegion={(code) => {
@@ -968,7 +1048,7 @@ export function App() {
                 <select
                   className="mini-select"
                   value={sortKey}
-                  onChange={(e) => setSortKey(e.target.value as SortKey)}
+                  onChange={(e) => handleSortChange(e.target.value as SortKey)}
                   aria-label="정렬"
                 >
                   <option value="tvDesc">소개 많은순</option>
@@ -976,6 +1056,7 @@ export function App() {
                   <option value="rating">평점순</option>
                   <option value="region">지역순</option>
                   <option value="priceAsc">가격순</option>
+                  <option value="distance">가까운 순</option>
                 </select>
               </div>
               <div className="sheet-pills">
@@ -1029,6 +1110,9 @@ export function App() {
                       const trailIdx = activeTrail
                         ? activeTrail.restaurantIds.indexOf(r.id)
                         : -1;
+                      const distanceLabel = userLocation
+                        ? formatDistance(haversineMeters(userLocation, r.coordinates))
+                        : '';
                       return (
                         <div
                           key={r.id}
@@ -1046,6 +1130,11 @@ export function App() {
                           <div className="row-main">
                             <div className="row-name">{r.name}</div>
                             <div className="row-sub">
+                              {distanceLabel && (
+                                <span className="row-distance">
+                                  <LocateFixed size={10} /> {distanceLabel}
+                                </span>
+                              )}
                               {REGIONS[r.region].shortName} · {r.city.split(' ')[0]} ·{' '}
                               {r.category} · {r.signatureMenu}
                             </div>
@@ -1113,6 +1202,7 @@ export function App() {
         <RestaurantDetailDrawer
           restaurant={selectedRestaurant}
           note={userNotes[selectedRestaurant.id]}
+          userLocation={userLocation}
           onClose={() => setSelectedRestaurantId(null)}
           onUpdateNote={updateNote}
           onFilterByShow={handleFilterByShowFromDrawer}

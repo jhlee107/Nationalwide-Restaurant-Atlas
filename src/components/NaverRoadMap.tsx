@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { Layers } from 'lucide-react';
+import { Layers, LocateFixed } from 'lucide-react';
 import { REGIONS } from '../data/koreaMap';
 import { FOOD_CATEGORIES } from '../data/catalog';
 import { CulinaryTrail, RegionCode, Restaurant, UserNote } from '../types';
 import { restaurantIsNaverStarred } from '../utils/naver';
+import { UserLocation } from '../utils/geo';
 
 interface NaverRoadMapProps {
   restaurants: Restaurant[];
@@ -16,6 +17,11 @@ interface NaverRoadMapProps {
   selectedRestaurantId: string | null;
   activeTrail: CulinaryTrail | null;
   detailOpen?: boolean;
+  /** 현재 위치(GPS). 값이 바뀌면 지도에 마커·정확도 원을 그리고 그곳으로 이동한다. */
+  userLocation?: UserLocation | null;
+  /** GPS 위치를 요청하는 중인지(버튼 로딩 표시) */
+  locating?: boolean;
+  onRequestLocation?: () => void;
   onSelectRestaurant: (restaurant: Restaurant) => void;
   onSelectRegion?: (region: RegionCode) => void;
   onSelectDistrict?: (district: string) => void;
@@ -133,6 +139,9 @@ export const NaverRoadMap: React.FC<NaverRoadMapProps> = ({
   selectedRestaurantId,
   activeTrail,
   detailOpen = false,
+  userLocation = null,
+  locating = false,
+  onRequestLocation,
   onSelectRestaurant,
   onSelectRegion,
   onSelectDistrict,
@@ -147,6 +156,7 @@ export const NaverRoadMap: React.FC<NaverRoadMapProps> = ({
   const tileRef = useRef<L.TileLayer | null>(null);
   const markerLayerRef = useRef<L.LayerGroup | null>(null);
   const trailLayerRef = useRef<L.LayerGroup | null>(null);
+  const userLayerRef = useRef<L.LayerGroup | null>(null);
   const frameRef = useRef<number | null>(null);
   const tileErrorRef = useRef(0);
 
@@ -362,6 +372,7 @@ export const NaverRoadMap: React.FC<NaverRoadMapProps> = ({
 
     markerLayerRef.current = L.layerGroup().addTo(map);
     trailLayerRef.current = L.layerGroup().addTo(map);
+    userLayerRef.current = L.layerGroup().addTo(map);
     mapRef.current = map;
 
     map.on('moveend', scheduleRender);
@@ -382,7 +393,7 @@ export const NaverRoadMap: React.FC<NaverRoadMapProps> = ({
     const hitsMapUi = (target: EventTarget | null) =>
       Boolean(
         (target as HTMLElement | null)?.closest?.(
-          '.leaflet-marker-icon, .atlas-pin, .map-cluster, .leaflet-control, .map-layer-control, .map-layer-menu'
+          '.leaflet-marker-icon, .atlas-pin, .map-cluster, .leaflet-control, .map-corner-controls, .map-layer-control, .map-layer-menu, .map-gps-btn'
         )
       );
 
@@ -475,6 +486,7 @@ export const NaverRoadMap: React.FC<NaverRoadMapProps> = ({
       mapRef.current = null;
       markerLayerRef.current = null;
       trailLayerRef.current = null;
+      userLayerRef.current = null;
     };
   }, [scheduleRender]);
 
@@ -514,6 +526,45 @@ export const NaverRoadMap: React.FC<NaverRoadMapProps> = ({
   useEffect(() => {
     scheduleRender();
   }, [restaurants, userNotes, selectedRestaurantId, activeTrail, scheduleRender]);
+
+  // --- Current location (GPS): blue dot + pulse ring + accuracy circle -------
+  useEffect(() => {
+    const map = mapRef.current;
+    const layer = userLayerRef.current;
+    if (!map || !layer) return;
+    layer.clearLayers();
+    if (!userLocation) return;
+    const { lat, lng, accuracy } = userLocation;
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+
+    // 정확도 반경 — 아주 작아도 점이 보이도록 최소 20m, 정확도가 없으면 40m로 그린다.
+    const radius = Math.max(20, accuracy && Number.isFinite(accuracy) ? accuracy : 40);
+    L.circle([lat, lng], {
+      radius,
+      color: '#2563eb',
+      weight: 1.5,
+      opacity: 0.55,
+      fillColor: '#3b82f6',
+      fillOpacity: 0.14,
+      interactive: false,
+    }).addTo(layer);
+
+    const icon = L.divIcon({
+      className: 'user-loc-icon',
+      iconSize: [26, 26],
+      iconAnchor: [13, 13],
+      html: '<div class="user-loc-marker"><span class="user-loc-pulse"></span><span class="user-loc-dot"></span></div>',
+    });
+    L.marker([lat, lng], {
+      icon,
+      title: '내 현재 위치',
+      keyboard: false,
+      zIndexOffset: 4000,
+    }).addTo(layer);
+
+    // 최소 15 확대 — 이미 더 가까이 보고 있으면 그 줌을 유지한다.
+    map.flyTo([lat, lng], Math.max(map.getZoom(), 15), { duration: 0.7 });
+  }, [userLocation]);
 
   // --- Trail polyline ------------------------------------------------------
   useEffect(() => {
@@ -598,45 +649,62 @@ export const NaverRoadMap: React.FC<NaverRoadMapProps> = ({
     <div className={`naver-map ${detailOpen ? 'detail-open' : ''}`}>
       <div ref={elRef} className="naver-map-canvas" />
 
-      {/* Map style switcher (one control, two choices) */}
-      <div className="map-layer-control">
+      {/* Bottom-right corner controls: my location (GPS) + map style switcher */}
+      <div className="map-corner-controls">
         <button
           type="button"
-          className="map-layer-btn"
-          onClick={() => setShowLayerMenu((v) => !v)}
-          aria-label="지도 스타일"
-          aria-expanded={showLayerMenu}
+          className={`map-gps-btn ${locating ? 'is-locating' : ''} ${
+            userLocation ? 'is-active' : ''
+          }`}
+          onClick={() => onRequestLocation?.()}
+          aria-label="내 위치 찾기 (GPS)"
+          aria-busy={locating}
+          title="내 현재 위치로 이동"
         >
-          <Layers size={15} />
-          <span>{baseLayer === 'road' ? '일반' : '위성'}</span>
+          <LocateFixed size={15} />
+          <span>{locating ? '확인 중' : '내 위치'}</span>
         </button>
-        {showLayerMenu && (
-          <div className="map-layer-menu">
-            <button
-              type="button"
-              className={baseLayer === 'road' ? 'active' : ''}
-              onClick={() => {
-                setBaseLayer('road');
-                setShowLayerMenu(false);
-              }}
-            >
-              일반 지도
-            </button>
-            <button
-              type="button"
-              className={baseLayer === 'satellite' ? 'active' : ''}
-              onClick={() => {
-                setBaseLayer('satellite');
-                setShowLayerMenu(false);
-              }}
-            >
-              위성 지도
-            </button>
-            <a href={naverSearchUrl} target="_blank" rel="noopener noreferrer">
-              네이버 지도에서 열기 ↗
-            </a>
-          </div>
-        )}
+
+        {/* Map style switcher (one control, two choices) */}
+        <div className="map-layer-control">
+          <button
+            type="button"
+            className="map-layer-btn"
+            onClick={() => setShowLayerMenu((v) => !v)}
+            aria-label="지도 스타일"
+            aria-expanded={showLayerMenu}
+          >
+            <Layers size={15} />
+            <span>{baseLayer === 'road' ? '일반' : '위성'}</span>
+          </button>
+          {showLayerMenu && (
+            <div className="map-layer-menu">
+              <button
+                type="button"
+                className={baseLayer === 'road' ? 'active' : ''}
+                onClick={() => {
+                  setBaseLayer('road');
+                  setShowLayerMenu(false);
+                }}
+              >
+                일반 지도
+              </button>
+              <button
+                type="button"
+                className={baseLayer === 'satellite' ? 'active' : ''}
+                onClick={() => {
+                  setBaseLayer('satellite');
+                  setShowLayerMenu(false);
+                }}
+              >
+                위성 지도
+              </button>
+              <a href={naverSearchUrl} target="_blank" rel="noopener noreferrer">
+                네이버 지도에서 열기 ↗
+              </a>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

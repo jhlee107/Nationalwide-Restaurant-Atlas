@@ -6,6 +6,7 @@ import {
   Clock,
   Copy,
   ExternalLink,
+  LocateFixed,
   MapPin,
   Pencil,
   Sparkles,
@@ -20,10 +21,13 @@ import { isYouTubeChannel } from '../data/catalog';
 import { Restaurant, UserNote } from '../types';
 import { DEFAULT_USER_NOTE } from '../utils/storage';
 import { NAVER_STAR_COLOR, NAVER_STAR_LABEL, naverFoldersOf, restaurantIsNaverStarred } from '../utils/naver';
+import { UserLocation, formatDistance, haversineMeters } from '../utils/geo';
 
 interface RestaurantDetailDrawerProps {
   restaurant: Restaurant;
   note?: UserNote;
+  /** 현재 위치(GPS) — 있으면 식당까지의 거리를 보여 준다. */
+  userLocation?: UserLocation | null;
   onClose: () => void;
   onUpdateNote: (id: string, next: UserNote) => void;
   onFilterByShow?: (showName: string) => void;
@@ -35,6 +39,7 @@ interface RestaurantDetailDrawerProps {
 export const RestaurantDetailDrawer: React.FC<RestaurantDetailDrawerProps> = ({
   restaurant,
   note = DEFAULT_USER_NOTE,
+  userLocation = null,
   onClose,
   onUpdateNote,
   onFilterByShow,
@@ -91,6 +96,10 @@ export const RestaurantDetailDrawer: React.FC<RestaurantDetailDrawerProps> = ({
     );
   };
 
+  const distanceLabel = userLocation
+    ? formatDistance(haversineMeters(userLocation, restaurant.coordinates))
+    : '';
+
   // '네이버 지도'는 이 식당의 실제 위치로 열려야 한다.
   //  1) 네이버 장소 URL이 있으면 그 장소(정확한 핀)로
   //  2) 없으면 좌표로 지도를 열고(map.naver.com/p?c=lng,lat,zoom,…)
@@ -142,6 +151,11 @@ export const RestaurantDetailDrawer: React.FC<RestaurantDetailDrawerProps> = ({
             <Star size={12} fill="#E7B34B" color="#E7B34B" /> {restaurant.rating.toFixed(1)}
           </span>
           <span>{'₩'.repeat(restaurant.priceTier)}</span>
+          {distanceLabel && (
+            <span className="hero-distance">
+              <LocateFixed size={12} /> 내 위치에서 {distanceLabel}
+            </span>
+          )}
           {note.visited && <span className="hero-visited">방문완료</span>}
         </div>
 
