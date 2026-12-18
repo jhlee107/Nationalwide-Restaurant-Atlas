@@ -159,6 +159,7 @@ export const NaverRoadMap: React.FC<NaverRoadMapProps> = ({
   const userLayerRef = useRef<L.LayerGroup | null>(null);
   const frameRef = useRef<number | null>(null);
   const tileErrorRef = useRef(0);
+  const tileLoadRef = useRef(0);
 
   // Keep the latest render inputs in refs so the map's event handler stays stable.
   const dataRef = useRef({
@@ -499,6 +500,7 @@ export const NaverRoadMap: React.FC<NaverRoadMapProps> = ({
       tileRef.current = null;
     }
     tileErrorRef.current = 0;
+    tileLoadRef.current = 0;
     const cfg =
       baseLayer === 'road' && tileFallback
         ? FALLBACK_ROAD
@@ -509,9 +511,19 @@ export const NaverRoadMap: React.FC<NaverRoadMapProps> = ({
       maxZoom: 19,
       crossOrigin: true,
     });
+    layer.on('tileload', () => {
+      tileLoadRef.current += 1;
+    });
     layer.on('tileerror', () => {
       tileErrorRef.current += 1;
-      if (tileErrorRef.current === 4 && baseLayer === 'road' && !tileFallback) {
+      // 확대·이동 중 취소된 타일 요청도 tileerror로 온다. 타일이 한 장이라도 정상 로드됐다면
+      // 서버 장애가 아니므로 대체 타일로 넘어가지 않는다(0장만 성공했을 때만 전환).
+      if (
+        tileLoadRef.current === 0 &&
+        tileErrorRef.current === 4 &&
+        baseLayer === 'road' &&
+        !tileFallback
+      ) {
         setTileFallback(true);
       }
     });
