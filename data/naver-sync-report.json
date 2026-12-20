@@ -1,17 +1,24 @@
 {
-  "syncedAt": "2026-12-12T04:40:20.655Z",
+  "syncedAt": "2026-12-20T23:05:44.820Z",
   "input": "data/naver-bookmarks.json",
-  "total": 59,
-  "matched": 10,
-  "added": 49,
+  "total": 60,
+  "matched": 12,
+  "added": 48,
   "folders": [
     {
       "name": "포르코 멋집",
-      "count": 59
+      "count": 60
     }
   ],
   "skipped": [],
   "places": [
+    {
+      "name": "송희식당",
+      "folder": "포르코 멋집",
+      "restaurantId": "naver-rf3hn4",
+      "isNew": true,
+      "hasCoords": true
+    },
     {
       "name": "짬뽕에미치다",
       "folder": "포르코 멋집",
@@ -425,9 +432,15 @@
     {
       "name": "모심정",
       "folder": "포르코 멋집",
-      "restaurantId": "naver-l0usjp",
-      "isNew": true,
-      "hasCoords": true
+      "restaurantId": "gb-b2-39",
+      "isNew": false,
+      "hasCoords": true,
+      "movedMeters": 16,
+      "atlasBefore": {
+        "lat": 36.662034,
+        "lng": 128.119043,
+        "address": "경상북도 문경시 마성면 봉생1길 13"
+      }
     },
     {
       "name": "계림주막",
@@ -446,9 +459,15 @@
     {
       "name": "미미향",
       "folder": "포르코 멋집",
-      "restaurantId": "naver-1jx1n2b",
-      "isNew": true,
-      "hasCoords": true
+      "restaurantId": "gg-b5-44",
+      "isNew": false,
+      "hasCoords": true,
+      "movedMeters": 12,
+      "atlasBefore": {
+        "lat": 38.031889,
+        "lng": 127.366266,
+        "address": "경기도 포천시 이동면 화동로 2063"
+      }
     },
     {
       "name": "참나무쟁이",
