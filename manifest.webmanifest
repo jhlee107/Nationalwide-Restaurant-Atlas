@@ -1,0 +1,48 @@
+{
+  "name": "전국 맛집 아틀라스",
+  "short_name": "맛집 아틀라스",
+  "description": "방송·유튜브에 소개된 전국 맛집 2,800여 곳을 한 장의 지도에서. 내 맛집 등록·네이버 별표 연동.",
+  "start_url": "/Nationalwide-Restaurant-Atlas/",
+  "scope": "/Nationalwide-Restaurant-Atlas/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#1E1A16",
+  "theme_color": "#1E1A16",
+  "lang": "ko",
+  "dir": "ltr",
+  "categories": ["food", "travel", "lifestyle"],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "내 맛집 등록",
+      "short_name": "맛집 등록",
+      "url": "/Nationalwide-Restaurant-Atlas/?action=add",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "네이버 별표 보기",
+      "short_name": "별표",
+      "url": "/Nationalwide-Restaurant-Atlas/?filter=naver",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}
