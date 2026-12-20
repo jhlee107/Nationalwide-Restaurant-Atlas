@@ -134,9 +134,20 @@ const GEOCODE = path.join(ROOT, 'data/geocode-results.json');
 if (fs.existsSync(GEOCODE)) {
   const geo = JSON.parse(fs.readFileSync(GEOCODE, 'utf8')).records;
   const applied = Object.entries(geo).filter(([, r]) => r.status === 'applied');
+  // 네이버 별표와 매칭된 식당은 네이버 좌표가 정본이므로(2항에서 확인) 지오코딩 좌표와 달라도 실패가 아니다.
+  const naverOverrideIds = new Set(
+    mod.NAVER_STARRED.places
+      .filter((p) => !p.isNew && typeof p.lat === 'number' && typeof p.lng === 'number')
+      .map((p) => p.restaurantId)
+  );
   let matched = 0;
+  let overridden = 0;
   const drift = [];
   for (const [id, r] of applied) {
+    if (naverOverrideIds.has(id)) {
+      overridden += 1;
+      continue;
+    }
     const shown = byId.get(id);
     if (!shown) {
       fail.push(`지오코딩 반영 대상이 화면 데이터에 없음: ${r.name} (${id})`);
@@ -149,7 +160,7 @@ if (fs.existsSync(GEOCODE)) {
   if (drift.length) fail.push(`주소 지오코딩 좌표가 화면에 반영되지 않음 ${drift.length}곳: ${drift.slice(0, 5).join(', ')}`);
   const holds = Object.values(geo).filter((r) => r.status !== 'applied').length;
   console.log(
-    `5) 주소 기준 지오코딩 반영: ${matched}/${applied.length} 일치 · 미반영(보류·실패) ${holds}곳`
+    `5) 주소 기준 지오코딩 반영: ${matched}/${applied.length - overridden} 일치 · 네이버 좌표 우선 ${overridden}곳 · 미반영(보류·실패) ${holds}곳`
   );
 }
 
